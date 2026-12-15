@@ -4,37 +4,51 @@ html
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#06070a" />
+  <meta name="theme-color" content="#000000" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>My Budget — OLED Tracker</title>
+  <title>My Budget — Crystal Glass</title>
   <style>
     /* =====================================================================
-       DESIGN TOKENS & NATIVE SCROLLING BASE (ZERO EXTERNAL DEPENDENCIES)
+       APPLE CRYSTAL GLASS ON PURE OLED BLACK
+       Zero backdrop-filter · Zero blur() · Zero content-visibility/contain
+       100% Pure CSS Gradients & Specular Rim Highlights · 60fps Android Safe
        ===================================================================== */
     :root {
-      --bg-canvas: #06070a;
-      --bg-card: #11131a;
-      --bg-elevated: #171b24;
-      --bg-hover: #1e2330;
-      --border-subtle: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.15);
+      --bg-oled: #000000;
 
+      /* Crystal Glass Surfaces (Pure CSS Linear Gradients) */
+      --glass-card: linear-gradient(155deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.03) 45%, rgba(255, 255, 255, 0.015) 100%);
+      --glass-elevated: linear-gradient(155deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.04) 50%, rgba(255, 255, 255, 0.02) 100%);
+      --glass-quiet: linear-gradient(155deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.015) 100%);
+      --glass-solid: rgba(10, 12, 16, 0.96);
+
+      /* Hairline Borders & Top-Edge Specular Rim */
+      --border-hairline: rgba(255, 255, 255, 0.13);
+      --border-soft: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.22);
+      --rim-top: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      --rim-soft: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+
+      /* Typography */
       --text-primary: #f8fafc;
-      --text-secondary: #94a3b8;
-      --text-muted: #64748b;
+      --text-secondary: rgba(226, 232, 240, 0.76);
+      --text-muted: rgba(148, 163, 184, 0.64);
 
-      --cyan: #38bdf8;
+      /* Accents */
+      --sky: #38bdf8;
+      --blue: #0a84ff;
       --amber: #fbbf24;
-      --amber-mod: #f59e0b;
-      --emerald: #10b981;
-      --rose: #f43f5e;
+      --amber-deep: #f59e0b;
+      --emerald: #34d399;
+      --emerald-deep: #10b981;
+      --rose: #fb7185;
+      --rose-deep: #f43f5e;
 
-      --radius-sm: 10px;
-      --radius-md: 16px;
-      --radius-lg: 22px;
+      --radius-sm: 12px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
       --radius-full: 9999px;
-      --ease: 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
     }
 
     *, *::before, *::after {
@@ -44,20 +58,24 @@ html
     }
 
     html {
-      background: var(--bg-canvas);
+      background: var(--bg-oled);
+      min-height: 100%;
     }
 
     body {
-      margin: 0;
-      min-height: 100dvh;
-      background: var(--bg-canvas);
+      /* Lightweight static subtle radial glow directly on body over pure OLED black */
+      background-color: var(--bg-oled);
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.11) 0%, transparent 38%),
+        radial-gradient(circle at 88% 36%, rgba(52, 211, 153, 0.08) 0%, transparent 36%);
+      background-repeat: no-repeat;
       color: var(--text-primary);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
       -webkit-font-smoothing: antialiased;
       -webkit-tap-highlight-color: transparent;
       line-height: 1.4;
-      padding-bottom: 110px;
       overflow-x: clip;
+      min-height: 100vh;
     }
 
     .tabular-nums {
@@ -73,6 +91,7 @@ html
       background: none;
       border: none;
       cursor: pointer;
+      touch-action: manipulation;
     }
 
     input[type="number"]::-webkit-inner-spin-button,
@@ -89,57 +108,28 @@ html
        ===================================================================== */
     .app-shell {
       width: 100%;
-      max-width: 520px;
+      max-width: 480px;
       margin: 0 auto;
-      background: var(--bg-canvas);
-      position: relative;
+      padding-bottom: 110px;
+    }
+
+    .section-pad {
+      padding: 12px 14px 0;
     }
 
     /* =====================================================================
-       1. TOP HEADER & MONTH SWITCHER
+       1. STICKY HEADER (SOLID-ALPHA FROSTED DARK, ZERO BACKDROP-FILTER)
        ===================================================================== */
     .top-header {
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(6, 7, 10, 0.9);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border-subtle);
-      padding: 10px 14px 10px;
+      background: var(--glass-solid);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 10px 14px;
     }
 
-    .header-row-1 {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 8px;
-    }
-
-    .brand-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .brand-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--cyan), var(--emerald));
-      box-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
-    }
-
-    .brand-title {
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      background: linear-gradient(90deg, #f8fafc 20%, #38bdf8 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .header-row-2 {
+    .header-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -149,41 +139,68 @@ html
     .month-nav {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 10px;
+      min-width: 0;
     }
 
-    .icon-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
+    .month-title-wrap {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .month-label {
+      font-size: 16.5px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .header-subtitle {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    /* Circular Crystal Glass Icon Buttons */
+    .circle-glass-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: var(--text-secondary);
-      transition: background var(--ease), color var(--ease), transform var(--ease);
-    }
-    .icon-btn:hover { background: var(--bg-elevated); color: var(--text-primary); }
-    .icon-btn:active { transform: scale(0.93); }
-
-    .month-label {
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      padding: 0 6px;
       color: var(--text-primary);
+      background: var(--glass-elevated);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--rim-top);
+      transition: transform 120ms ease, opacity 120ms ease;
+    }
+    .circle-glass-btn:active {
+      transform: scale(0.92);
+      opacity: 0.85;
     }
 
     .today-pill {
       font-size: 11px;
       font-weight: 700;
-      color: var(--cyan);
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      padding: 4px 10px;
+      color: #7dd3fc;
+      background: linear-gradient(155deg, rgba(56, 189, 248, 0.22) 0%, rgba(10, 132, 255, 0.10) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.36);
+      box-shadow: var(--rim-soft);
+      padding: 6px 11px;
       border-radius: var(--radius-full);
-      transition: background var(--ease);
+      transition: transform 120ms ease;
     }
-    .today-pill:hover { background: rgba(56, 189, 248, 0.2); }
+    .today-pill:active { transform: scale(0.94); }
     .today-pill.hidden { display: none; }
 
     /* Overflow Menu */
@@ -191,18 +208,25 @@ html
     .menu-dropdown {
       position: absolute;
       right: 0;
-      top: calc(100% + 6px);
-      width: 220px;
-      background: var(--bg-elevated);
+      top: calc(100% + 8px);
+      width: 224px;
+      background: var(--glass-solid);
       border: 1px solid var(--border-strong);
-      border-radius: var(--radius-md);
+      box-shadow: var(--rim-top), 0 12px 28px rgba(0, 0, 0, 0.85);
+      border-radius: 16px;
       padding: 6px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.78);
       z-index: 45;
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+      transform-origin: top right;
+      transition: opacity 130ms ease, transform 130ms ease, visibility 130ms ease;
     }
     .menu-dropdown.hidden {
-      display: none;
+      opacity: 0;
+      visibility: hidden;
       pointer-events: none;
+      transform: translateY(-6px) scale(0.97);
     }
     .menu-item {
       width: 100%;
@@ -215,29 +239,25 @@ html
       font-weight: 500;
       color: var(--text-primary);
       text-align: left;
-      transition: background var(--ease);
+      transition: opacity 120ms ease;
     }
-    .menu-item:hover { background: rgba(255, 255, 255, 0.06); }
+    .menu-item:active { opacity: 0.7; }
     .menu-item.danger { color: var(--rose); }
     .menu-divider {
       height: 1px;
-      background: var(--border-subtle);
-      margin: 4px 6px;
+      background: var(--border-soft);
+      margin: 4px 8px;
     }
 
     /* =====================================================================
-       2. MONTHLY SUMMARY CARD & INTERACTIVE SVG PIE CHART
+       2. COLLAPSIBLE DASHBOARD GLASS CARD & DONUT CHART
        ===================================================================== */
-    .section-pad {
-      padding: 12px 14px 0;
-    }
-
     .summary-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
+      background: var(--glass-card);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--rim-top);
       border-radius: var(--radius-lg);
-      padding: 14px;
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+      padding: 15px;
     }
 
     .summary-header {
@@ -245,13 +265,13 @@ html
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     .segmented-pill {
       display: inline-flex;
-      background: #08090d;
-      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-hairline);
       border-radius: var(--radius-full);
       padding: 3px;
       gap: 2px;
@@ -260,14 +280,16 @@ html
     .seg-btn {
       font-size: 11px;
       font-weight: 600;
-      padding: 5px 11px;
+      padding: 5px 12px;
       border-radius: var(--radius-full);
       color: var(--text-secondary);
-      transition: all var(--ease);
+      transition: transform 120ms ease, opacity 120ms ease;
     }
     .seg-btn.active {
-      background: var(--bg-elevated);
+      background: var(--glass-elevated);
       color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--rim-soft);
     }
 
     .collapse-btn {
@@ -277,36 +299,45 @@ html
       font-size: 11px;
       font-weight: 600;
       color: var(--text-secondary);
-      padding: 5px 10px;
+      padding: 6px 11px;
       border-radius: var(--radius-full);
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--border-subtle);
+      background: var(--glass-card);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--rim-soft);
+      transition: transform 120ms ease;
     }
-    .collapse-btn svg { transition: transform 220ms ease; }
+    .collapse-btn:active { transform: scale(0.95); }
+    .collapse-btn svg { transition: transform 180ms ease; }
     .summary-card.collapsed .collapse-btn svg { transform: rotate(180deg); }
     .summary-card.collapsed .summary-collapsible { display: none; }
-    .summary-card.collapsed .summary-header { margin-bottom: 8px; }
+    .summary-card.collapsed .summary-header { margin-bottom: 10px; }
 
-    /* Chart + Legend */
+    /* Donut Chart + Glossy Raised Crystal Centerpiece */
     .chart-layout {
       display: flex;
       align-items: center;
       gap: 14px;
       margin-bottom: 14px;
     }
-    @media (max-width: 350px) {
+    @media (max-width: 340px) {
       .chart-layout { flex-direction: column; }
     }
 
     .pie-container {
       position: relative;
-      width: 140px;
-      height: 140px;
+      width: 144px;
+      height: 144px;
       flex-shrink: 0;
+      border-radius: 50%;
+      padding: 5px;
       display: flex;
       align-items: center;
       justify-content: center;
+      background: var(--glass-card);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--rim-top);
     }
+
     .pie-svg {
       width: 100%;
       height: 100%;
@@ -315,42 +346,49 @@ html
     .pie-slice {
       cursor: pointer;
       transform-origin: 70px 70px;
-      transition: transform 180ms ease, opacity 180ms ease, filter 180ms ease;
+      transition: transform 160ms ease, opacity 160ms ease;
     }
-    .pie-slice:hover, .pie-slice.active {
-      transform: scale(1.045);
-      filter: brightness(1.12);
-    }
-    .pie-slice.dimmed { opacity: 0.38; }
+    .pie-slice.active { transform: scale(1.04); }
+    .pie-slice.dimmed { opacity: 0.32; }
 
     .pie-center {
       position: absolute;
-      inset: 0;
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       pointer-events: none;
       text-align: center;
-      padding: 18px;
+      padding: 6px;
+      background: linear-gradient(155deg, rgba(32, 38, 52, 0.96) 0%, rgba(12, 15, 22, 0.98) 100%);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--rim-top);
     }
     .pie-center-label {
-      font-size: 10px;
+      font-size: 8.5px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: var(--text-muted);
     }
     .pie-center-value {
-      font-size: 16px;
+      font-size: 14.5px;
       font-weight: 800;
       color: var(--text-primary);
-      margin-top: 2px;
+      margin-top: 1px;
+      letter-spacing: -0.02em;
     }
     .pie-center-sub {
-      font-size: 10px;
+      font-size: 9.5px;
       color: var(--text-secondary);
       margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 72px;
     }
 
     .pie-legend {
@@ -358,24 +396,27 @@ html
       width: 100%;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 7px;
     }
     .legend-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      padding: 7px 9px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.025);
-      border: 1px solid transparent;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--glass-card);
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--rim-soft);
       cursor: pointer;
-      transition: all var(--ease);
+      touch-action: manipulation;
+      transition: transform 120ms ease, opacity 120ms ease;
     }
-    .legend-item:hover, .legend-item.active {
-      background: var(--bg-elevated);
+    .legend-item.active {
+      background: var(--glass-elevated);
       border-color: var(--border-strong);
     }
+    .legend-item:active { transform: scale(0.97); }
     .legend-left {
       display: flex;
       align-items: center;
@@ -389,7 +430,7 @@ html
       flex-shrink: 0;
     }
     .legend-name {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--text-secondary);
       white-space: nowrap;
       overflow: hidden;
@@ -410,7 +451,7 @@ html
       margin-left: 3px;
     }
 
-    /* Dual Wallet Cards */
+    /* Side-by-Side Wallet Cards */
     .wallet-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -418,43 +459,36 @@ html
       margin-bottom: 10px;
     }
     .wallet-card {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
+      background: var(--glass-elevated);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--rim-top);
       border-radius: var(--radius-md);
-      padding: 11px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 4px;
       text-align: left;
       width: 100%;
-      transition: border-color var(--ease), background var(--ease), transform var(--ease);
+      transition: transform 120ms ease;
     }
-    .wallet-card:hover { background: var(--bg-hover); border-color: var(--border-strong); }
-    .wallet-card:active { transform: scale(0.985); }
+    .wallet-card:active { transform: scale(0.97); }
 
-    .wallet-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 4px;
-      flex-wrap: wrap;
-    }
     .wallet-badge {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      font-size: 10.5px;
+      gap: 6px;
+      font-size: 10px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.04em;
     }
-    .wallet-badge.online { color: var(--cyan); }
+    .wallet-badge.online { color: var(--sky); }
     .wallet-badge.offline { color: var(--amber); }
 
     .wallet-remaining {
       font-size: 19px;
       font-weight: 800;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.025em;
       color: var(--text-primary);
     }
     .wallet-remaining.negative { color: var(--rose); }
@@ -477,90 +511,92 @@ html
 
     .progress-track {
       width: 100%;
-      height: 4px;
-      background: rgba(255, 255, 255, 0.07);
+      height: 5px;
+      background: rgba(255, 255, 255, 0.08);
       border-radius: var(--radius-full);
       overflow: hidden;
-      margin-top: 2px;
+      margin-top: 3px;
     }
     .progress-fill {
       height: 100%;
       border-radius: var(--radius-full);
-      transition: width 280ms ease;
+      transition: width 260ms ease;
     }
 
-    /* Action Buttons Row */
+    /* Action Buttons */
     .summary-actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
     .action-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      border-radius: 15px;
       font-size: 12px;
       font-weight: 700;
-      border: 1px solid var(--border-strong);
-      transition: all var(--ease);
+      transition: transform 120ms ease, opacity 120ms ease;
     }
-    .action-btn:active { transform: scale(0.97); }
+    .action-btn:active { transform: scale(0.96); }
     .action-btn-budget {
-      background: var(--bg-elevated);
+      background: var(--glass-elevated);
       color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--rim-top);
     }
     .action-btn-budget.pulse {
-      border-color: var(--cyan);
-      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.3);
+      border-color: var(--sky);
     }
     .action-btn-topup {
-      background: rgba(16, 185, 129, 0.15);
-      color: var(--emerald);
-      border-color: rgba(16, 185, 129, 0.35);
+      background: linear-gradient(155deg, rgba(52, 211, 153, 0.22) 0%, rgba(16, 185, 129, 0.09) 100%);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.38);
+      box-shadow: var(--rim-soft);
     }
     .action-btn-topup.locked {
-      background: rgba(255, 255, 255, 0.03);
+      background: var(--glass-quiet);
       color: var(--text-muted);
-      border-color: var(--border-subtle);
+      border-color: var(--border-soft);
+      box-shadow: none;
       opacity: 0.72;
     }
 
-    /* Combined Totals Bar */
+    /* Bottom Summary Bar */
     .totals-box {
-      background: #08090d;
-      border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      padding: 10px 8px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 11px 10px 9px;
     }
     .totals-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 4px;
+      margin-bottom: 8px;
     }
     .total-cell {
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      padding: 0 2px;
     }
     .total-cell:not(:last-child) {
-      border-right: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-soft);
     }
     .total-label {
-      font-size: 9.5px;
-      font-weight: 600;
+      font-size: 9px;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.05em;
       color: var(--text-muted);
     }
     .total-val {
-      font-size: 12.5px;
-      font-weight: 700;
+      font-size: 14px;
+      font-weight: 800;
       color: var(--text-primary);
       margin-top: 2px;
     }
@@ -568,65 +604,88 @@ html
     .total-val.negative { color: var(--rose); }
 
     /* =====================================================================
-       3. DATED TOP-UP HISTORY CARD
+       3. COLLAPSIBLE TOP-UPS (EXTRA FUNDS) CARD
        ===================================================================== */
     .topup-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
+      background: var(--glass-card);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--rim-top);
       border-radius: var(--radius-md);
-      padding: 11px 12px;
+      padding: 12px 14px;
     }
     .topup-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 8px;
     }
-    .topup-title-wrap {
-      display: flex;
+    .topup-toggle-btn {
+      display: inline-flex;
       align-items: center;
       gap: 7px;
-    }
-    .topup-title {
-      font-size: 12px;
-      font-weight: 700;
       color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 700;
     }
+    .topup-toggle-btn svg {
+      color: var(--text-secondary);
+      transition: transform 180ms ease;
+    }
+    .topup-card.collapsed .topup-toggle-btn svg { transform: rotate(-90deg); }
+    .topup-card.collapsed .topup-collapsible { display: none; }
+
     .topup-pill {
       font-size: 10.5px;
       font-weight: 700;
-      color: var(--emerald);
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.28);
-      padding: 1.5px 7px;
+      color: #6ee7b7;
+      background: rgba(52, 211, 153, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.32);
+      padding: 2px 8px;
       border-radius: var(--radius-full);
     }
     .topup-pill.hidden { display: none; }
 
-    .topup-empty {
-      font-size: 11.5px;
+    .mini-topup-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5.5px 11px;
+      border-radius: var(--radius-full);
+      background: linear-gradient(155deg, rgba(52, 211, 153, 0.20) 0%, rgba(16, 185, 129, 0.09) 100%);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.36);
+      box-shadow: var(--rim-soft);
+      transition: transform 120ms ease;
+    }
+    .mini-topup-btn:active { transform: scale(0.95); }
+    .mini-topup-btn.locked {
+      background: var(--glass-quiet);
       color: var(--text-muted);
+      border-color: var(--border-soft);
+      box-shadow: none;
+      opacity: 0.72;
     }
-    .topup-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
+
+    .topup-collapsible { margin-top: 10px; }
+    .topup-empty { font-size: 11.5px; color: var(--text-muted); }
+    .topup-list { display: flex; flex-direction: column; gap: 7px; }
     .topup-row {
       width: 100%;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 8px 10px;
-      border-radius: var(--radius-sm);
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
+      padding: 9px 11px;
+      border-radius: 13px;
+      background: var(--glass-elevated);
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--rim-soft);
       text-align: left;
-      transition: background var(--ease), border-color var(--ease);
+      transition: transform 120ms ease;
     }
-    .topup-row:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+    .topup-row:active { transform: scale(0.97); }
     .topup-row-left {
       display: flex;
       align-items: center;
@@ -642,9 +701,10 @@ html
       font-size: 10.5px;
       font-weight: 700;
       color: var(--text-primary);
-      background: rgba(255, 255, 255, 0.07);
-      padding: 2px 6px;
-      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid var(--border-hairline);
+      padding: 2px 7px;
+      border-radius: 7px;
       flex-shrink: 0;
     }
     .topup-note {
@@ -654,21 +714,59 @@ html
     }
     .topup-amt {
       font-size: 12.5px;
-      font-weight: 700;
+      font-weight: 800;
       color: var(--emerald);
       flex-shrink: 0;
     }
 
     /* =====================================================================
-       4. SPEND INTENSITY FILTER BAR & DAILY LOG TABLE
+       4. CARD-BASED DAILY LOG (NO CONTENT-VISIBILITY, NO CONTAIN)
        ===================================================================== */
+    .log-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .log-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+    .balance-toggle {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-full);
+      padding: 3px;
+      gap: 2px;
+    }
+    .bal-btn {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 4.5px 10px;
+      border-radius: var(--radius-full);
+      color: var(--text-muted);
+      transition: transform 120ms ease;
+    }
+    .bal-btn.active {
+      background: var(--glass-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hairline);
+    }
+    .bal-btn.active[data-mode="online"] { color: var(--sky); }
+    .bal-btn.active[data-mode="offline"] { color: var(--amber); }
+
+    /* Filter Chips */
     .filter-bar {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       overflow-x: auto;
-      padding-bottom: 4px;
-      margin-bottom: 10px;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
       scrollbar-width: none;
     }
     .filter-bar::-webkit-scrollbar { display: none; }
@@ -680,239 +778,278 @@ html
       gap: 5px;
       font-size: 11px;
       font-weight: 600;
-      padding: 5px 10px;
+      padding: 6px 11px;
       border-radius: var(--radius-full);
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
+      background: var(--glass-card);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--rim-soft);
       color: var(--text-secondary);
-      transition: all var(--ease);
+      transition: transform 120ms ease;
     }
+    .filter-chip:active { transform: scale(0.95); }
     .filter-chip.active {
-      background: var(--bg-elevated);
+      background: var(--glass-elevated);
       color: var(--text-primary);
       border-color: var(--border-strong);
     }
     .filter-chip.active[data-filter="low"] {
-      background: rgba(16, 185, 129, 0.16);
-      border-color: rgba(16, 185, 129, 0.45);
-      color: var(--emerald);
+      background: rgba(52, 211, 153, 0.18);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: #6ee7b7;
     }
     .filter-chip.active[data-filter="mid"] {
-      background: rgba(245, 158, 11, 0.16);
-      border-color: rgba(245, 158, 11, 0.45);
-      color: var(--amber);
+      background: rgba(251, 191, 36, 0.18);
+      border-color: rgba(251, 191, 36, 0.45);
+      color: #fde68a;
     }
     .filter-chip.active[data-filter="high"] {
-      background: rgba(244, 63, 94, 0.16);
+      background: rgba(244, 63, 94, 0.18);
       border-color: rgba(244, 63, 94, 0.45);
-      color: var(--rose);
+      color: #fda4af;
     }
 
-    .table-toolbar {
+    /* Day Cards */
+    .day-cards-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .day-card {
+      position: relative;
+      width: 100%;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      margin-bottom: 8px;
-      padding: 0 2px;
-    }
-    .table-heading {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--text-secondary);
-    }
-    .balance-toggle {
-      display: inline-flex;
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-full);
-      padding: 2px;
-      gap: 2px;
-    }
-    .bal-btn {
-      font-size: 10.5px;
-      font-weight: 600;
-      padding: 3px 9px;
-      border-radius: var(--radius-full);
-      color: var(--text-muted);
-      transition: all var(--ease);
-    }
-    .bal-btn.active {
-      background: var(--bg-elevated);
-      color: var(--text-primary);
-    }
-    .bal-btn.active[data-mode="online"] { color: var(--cyan); }
-    .bal-btn.active[data-mode="offline"] { color: var(--amber); }
-
-    .notes-table-wrap {
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
+      gap: 12px;
+      padding: 11px 13px;
+      border-radius: 18px;
+      background: var(--glass-card);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--rim-top);
+      text-align: left;
       overflow: hidden;
-      background: #090b10;
+      transition: transform 120ms ease;
+    }
+    .day-card:active {
+      transform: scale(0.98);
     }
 
-    .notes-table {
-      width: 100%;
-      border-collapse: collapse;
-      table-layout: fixed;
-    }
-    .notes-table th,
-    .notes-table td {
-      border-bottom: 1px solid var(--border-subtle);
-      border-right: 1px solid var(--border-subtle);
-      vertical-align: top;
-    }
-    .notes-table th:last-child,
-    .notes-table td:last-child { border-right: none; }
-    .notes-table tbody tr:last-child td { border-bottom: none; }
-
-    .notes-table thead th {
-      background: var(--bg-card);
-      padding: 9px 7px;
-      font-size: 10.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-secondary);
-      border-bottom: 1px solid var(--border-strong);
+    .day-card.is-quiet {
+      background: var(--glass-quiet);
+      border-color: var(--border-soft);
+      box-shadow: var(--rim-soft);
     }
 
-    .col-date { width: 13%; text-align: center; }
-    .col-day { width: 15%; text-align: center; }
-    .col-spend { width: 47%; text-align: left; }
-    .col-left { width: 25%; text-align: right; }
-
-    .notes-table tbody tr {
-      cursor: pointer;
-      transition: background var(--ease);
-    }
-    .notes-table tbody tr:hover {
-      background: rgba(255, 255, 255, 0.04);
-    }
-    .notes-table tbody td {
-      padding: 10px 7px;
-      font-size: 12.5px;
+    .day-card.is-today {
+      border-color: rgba(56, 189, 248, 0.50);
     }
 
-    /* Traffic-Light Daily Consumption Row Tints */
-    .notes-table tbody tr.tier-low {
-      background: rgba(16, 185, 129, 0.065);
-      box-shadow: inset 3px 0 0 var(--emerald);
+    /* 3px Color-Coded Left Edge Bar */
+    .day-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: transparent;
     }
-    .notes-table tbody tr.tier-mid {
-      background: rgba(245, 158, 11, 0.075);
-      box-shadow: inset 3px 0 0 var(--amber-mod);
-    }
-    .notes-table tbody tr.tier-high {
-      background: rgba(244, 63, 94, 0.09);
-      box-shadow: inset 3px 0 0 var(--rose);
-    }
+    .day-card.tier-low::before { background: var(--emerald); }
+    .day-card.tier-mid::before { background: var(--amber); }
+    .day-card.tier-high::before { background: var(--rose-deep); }
 
-    /* Today's Date Badge */
-    .date-num {
-      display: inline-flex;
+    /* Left 44x44 Glass Date Tile */
+    .cal-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: var(--glass-elevated);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--rim-soft);
+      display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-width: 24px;
-      height: 24px;
-      border-radius: 8px;
-      font-weight: 700;
+      flex-shrink: 0;
+      line-height: 1.05;
+    }
+    .day-card.is-quiet .cal-badge {
+      background: rgba(255, 255, 255, 0.035);
+      border-color: var(--border-soft);
+      box-shadow: none;
+    }
+    .day-card.is-today .cal-badge {
+      background: linear-gradient(155deg, rgba(56, 189, 248, 0.24) 0%, rgba(10, 132, 255, 0.10) 100%);
+      border-color: rgba(56, 189, 248, 0.48);
+    }
+    .cal-date {
+      font-size: 16px;
+      font-weight: 800;
       color: var(--text-primary);
+      letter-spacing: -0.025em;
     }
-    .is-today .date-num {
-      background: rgba(56, 189, 248, 0.16);
-      color: var(--cyan);
-      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.55), 0 0 10px rgba(56, 189, 248, 0.28);
-    }
-    .is-today .cell-day { color: var(--cyan); font-weight: 600; }
-
-    .cell-day {
+    .day-card.is-quiet .cal-date { color: var(--text-secondary); }
+    .day-card.is-today .cal-date { color: #e0f2fe; }
+    .cal-day {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
       color: var(--text-muted);
-      font-size: 11.5px;
-      padding-top: 12px !important;
+      margin-top: 2px;
     }
-    .cell-day.weekend { color: var(--text-secondary); }
+    .day-card.is-today .cal-day { color: #7dd3fc; }
 
-    .spend-stack {
+    /* Center Content */
+    .day-center {
+      flex: 1;
+      min-width: 0;
       display: flex;
       flex-direction: column;
       gap: 4px;
     }
-    .spend-line {
-      display: inline-flex;
-      align-items: baseline;
-      gap: 5px;
-      font-size: 12.5px;
-      line-height: 1.3;
-      color: var(--text-primary);
-      word-break: break-word;
-    }
-    .spend-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      flex-shrink: 0;
-      transform: translateY(-1px);
-    }
-    .spend-dot.online { background: var(--cyan); }
-    .spend-dot.offline { background: var(--amber); }
-    .spend-note { color: var(--text-secondary); font-size: 11px; }
 
-    .tier-badge {
+    .day-top-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .today-tag {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #bae6fd;
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.36);
+      padding: 2px 6px;
+      border-radius: var(--radius-full);
+    }
+
+    .spend-pill {
       display: inline-flex;
       align-items: center;
-      width: fit-content;
-      font-size: 10.5px;
-      font-weight: 700;
-      padding: 1.5px 7px;
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 3px 9px;
       border-radius: var(--radius-full);
-      margin-top: 2px;
+      letter-spacing: -0.015em;
     }
-    .tier-badge.low {
-      background: rgba(16, 185, 129, 0.15);
-      color: var(--emerald);
-      border: 1px solid rgba(16, 185, 129, 0.32);
+    .spend-pill.low {
+      background: rgba(52, 211, 153, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.36);
     }
-    .tier-badge.mid {
-      background: rgba(245, 158, 11, 0.15);
-      color: var(--amber);
-      border: 1px solid rgba(245, 158, 11, 0.32);
+    .spend-pill.mid {
+      background: rgba(251, 191, 36, 0.16);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.38);
     }
-    .tier-badge.high {
-      background: rgba(244, 63, 94, 0.16);
-      color: var(--rose);
-      border: 1px solid rgba(244, 63, 94, 0.35);
+    .spend-pill.high {
+      background: rgba(244, 63, 94, 0.18);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.42);
     }
 
-    .inline-topup {
+    .topup-inline-pill {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2.5px 8px;
+      border-radius: var(--radius-full);
+      background: rgba(52, 211, 153, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.38);
+    }
+
+    .quiet-dash {
+      font-size: 14px;
+      font-weight: 600;
+      color: rgba(148, 163, 184, 0.32);
+      padding-left: 2px;
+    }
+
+    .wallet-micro-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .micro-chip {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      width: fit-content;
-      padding: 2px 7px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-soft);
+      padding: 1.5px 7px;
       border-radius: var(--radius-full);
-      background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(16, 185, 129, 0.3);
-      color: var(--emerald);
+    }
+    .micro-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+    }
+    .micro-dot.online { background: var(--sky); }
+    .micro-dot.offline { background: var(--amber); }
+
+    .note-preview {
       font-size: 11px;
-      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
     }
 
-    .cell-left {
-      font-weight: 700;
+    /* Right Running Balance */
+    .day-right {
+      flex-shrink: 0;
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .balance-val {
+      font-size: 14px;
+      font-weight: 800;
       color: var(--text-primary);
-      padding-top: 12px !important;
+      letter-spacing: -0.02em;
     }
-    .cell-left.negative { color: var(--rose); }
+    .day-card.is-quiet .balance-val {
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .balance-val.negative { color: var(--rose) !important; }
+    .balance-caption {
+      font-size: 9px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+    .balance-caption.negative { color: rgba(251, 113, 133, 0.85); }
 
-    .empty-filter-row td {
+    .empty-filter-card {
       text-align: center;
-      padding: 24px 12px !important;
+      padding: 26px 16px;
+      border-radius: var(--radius-md);
+      background: var(--glass-quiet);
+      border: 1px dashed var(--border-hairline);
       color: var(--text-muted);
       font-size: 12.5px;
     }
 
     /* =====================================================================
-       5. FLOATING + ADD SPEND BUTTON
+       5. FLOATING GLOSSY PILL BUTTON (+ ADD SPEND)
        ===================================================================== */
     .fab-wrap {
       position: fixed;
@@ -920,7 +1057,7 @@ html
       left: 50%;
       transform: translateX(-50%);
       width: 100%;
-      max-width: 520px;
+      max-width: 480px;
       padding: 0 16px;
       display: flex;
       justify-content: flex-end;
@@ -932,56 +1069,65 @@ html
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 13px 19px;
+      padding: 13px 20px;
       border-radius: var(--radius-full);
-      background: linear-gradient(135deg, #f8fafc, #e2e8f0);
-      color: #06070a;
+      background: linear-gradient(155deg, #2a3142 0%, #161a24 100%);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff;
       font-size: 13px;
       font-weight: 800;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.2);
-      transition: transform var(--ease);
+      letter-spacing: -0.01em;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 20px rgba(0, 0, 0, 0.72);
+      transition: transform 120ms ease;
     }
-    .fab-btn:active { transform: scale(0.95); }
+    .fab-btn:active { transform: scale(0.94); }
 
     /* =====================================================================
-       6. MODALS, BOTTOM SHEETS & TOAST
+       6. BOTTOM SHEETS & MODALS (ZERO BACKDROP-FILTER)
        ===================================================================== */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       z-index: 50;
-      background: rgba(0, 0, 0, 0.78);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
+      background: rgba(0, 0, 0, 0.76);
       display: flex;
       align-items: flex-end;
       justify-content: center;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 150ms ease, visibility 150ms ease;
     }
     .modal-backdrop.centered {
       align-items: center;
       padding: 16px;
     }
     .modal-backdrop.hidden {
-      display: none;
+      opacity: 0;
+      visibility: hidden;
       pointer-events: none;
     }
 
     .sheet {
       width: 100%;
-      max-width: 520px;
-      background: var(--bg-card);
+      max-width: 480px;
+      background: var(--glass-solid);
       border-top: 1px solid var(--border-strong);
-      border-radius: 24px 24px 0 0;
-      padding: 14px 18px 24px;
-      max-height: 85dvh;
+      box-shadow: var(--rim-top), 0 -10px 30px rgba(0, 0, 0, 0.80);
+      border-radius: 26px 26px 0 0;
+      padding: 14px 18px 28px;
+      max-height: 88vh;
       overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
+      transform: translateY(0);
+      transition: transform 160ms ease;
     }
-    @media (min-width: 540px) {
+    .modal-backdrop.hidden .sheet {
+      transform: translateY(20px);
+    }
+    @media (min-width: 520px) {
       .modal-backdrop { align-items: center; padding: 16px; }
       .sheet {
         border: 1px solid var(--border-strong);
-        border-radius: 22px;
+        border-radius: 24px;
         max-width: 430px;
       }
     }
@@ -990,88 +1136,34 @@ html
       width: 38px;
       height: 4px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.16);
-      margin: 0 auto 12px;
+      background: rgba(255, 255, 255, 0.24);
+      margin: 0 auto 14px;
     }
-    @media (min-width: 540px) { .sheet-handle { display: none; } }
+    @media (min-width: 520px) { .sheet-handle { display: none; } }
 
     .sheet-header {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 12px;
-    }
-    .sheet-title { font-size: 16px; font-weight: 800; color: var(--text-primary); }
-    .sheet-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
-
-    .date-select {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-strong);
-      border-radius: 10px;
-      padding: 6px 8px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-primary);
-      outline: none;
-    }
-
-    .entries-list {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
       margin-bottom: 14px;
     }
-    .empty-day {
-      text-align: center;
-      padding: 13px;
+    .sheet-title {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+    .sheet-sub {
       font-size: 12px;
       color: var(--text-muted);
-      border: 1px dashed var(--border-subtle);
-      border-radius: 12px;
+      margin-top: 2px;
     }
-    .entry-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      padding: 8px 10px;
-    }
-    .entry-row.is-topup {
-      border-color: rgba(16, 185, 129, 0.28);
-      background: rgba(16, 185, 129, 0.06);
-    }
-    .entry-info {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-    .mode-pill {
-      font-size: 10px;
-      font-weight: 700;
-      text-transform: uppercase;
-      padding: 2.5px 7px;
-      border-radius: var(--radius-full);
-      flex-shrink: 0;
-    }
-    .mode-pill.online { background: rgba(56, 189, 248, 0.14); color: var(--cyan); }
-    .mode-pill.offline { background: rgba(251, 191, 36, 0.14); color: var(--amber); }
 
-    .entry-amt { font-size: 13.5px; font-weight: 700; color: var(--text-primary); }
-    .entry-amt.emerald { color: var(--emerald); }
-    .entry-note { font-size: 12px; color: var(--text-secondary); margin-left: 4px; }
-    .entry-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
-
-    .form-divider {
-      border-top: 1px solid var(--border-subtle);
-      padding-top: 13px;
+    .form-stack {
       display: flex;
       flex-direction: column;
-      gap: 11px;
+      gap: 12px;
     }
     .form-label-row {
       display: flex;
@@ -1082,62 +1174,18 @@ html
       color: var(--text-secondary);
       text-transform: uppercase;
       letter-spacing: 0.04em;
+      margin-bottom: 6px;
     }
 
-    .mode-switch {
+    .input-grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      background: #08090d;
-      padding: 4px;
-      border-radius: 12px;
-      border: 1px solid var(--border-subtle);
-    }
-    .mode-btn {
-      padding: 8px 8px;
-      border-radius: 9px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-secondary);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      border: 1px solid transparent;
-    }
-    .mode-btn.active-online {
-      background: rgba(56, 189, 248, 0.16);
-      color: var(--cyan);
-      border-color: rgba(56, 189, 248, 0.35);
-    }
-    .mode-btn.active-offline {
-      background: rgba(251, 191, 36, 0.16);
-      color: var(--amber);
-      border-color: rgba(251, 191, 36, 0.35);
-    }
-    .mode-btn.active-neutral {
-      background: var(--text-primary);
-      color: #06070a;
-    }
-    .mode-btn.active-emerald {
-      background: rgba(16, 185, 129, 0.16);
-      color: var(--emerald);
-      border-color: rgba(16, 185, 129, 0.38);
-    }
-    .mode-btn.locked {
-      opacity: 0.45;
-      color: var(--text-muted);
-    }
-
-    .input-row {
-      display: grid;
-      grid-template-columns: 2fr 3fr;
-      gap: 8px;
+      gap: 10px;
     }
     .input-wrap { position: relative; }
     .input-prefix {
       position: absolute;
-      left: 11px;
+      left: 12px;
       top: 50%;
       transform: translateY(-50%);
       color: var(--text-muted);
@@ -1146,132 +1194,212 @@ html
     }
     .field-input {
       width: 100%;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-strong);
-      border-radius: 11px;
-      padding: 10px 11px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-hairline);
+      border-radius: 13px;
+      padding: 11px 12px;
       font-size: 14px;
       color: var(--text-primary);
       outline: none;
     }
     .field-input.has-prefix { padding-left: 26px; }
     .field-input::placeholder { color: var(--text-muted); }
-    .field-input:focus { border-color: var(--cyan); }
+    .field-input:focus {
+      border-color: var(--sky);
+      background: rgba(255, 255, 255, 0.09);
+    }
+    select.field-input option {
+      background: #0e1118;
+      color: #f8fafc;
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 4px;
+      border-radius: 14px;
+      border: 1px solid var(--border-soft);
+    }
+    .mode-btn {
+      padding: 9px 8px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border: 1px solid transparent;
+      transition: transform 120ms ease;
+    }
+    .mode-btn.active-online {
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+      border-color: rgba(56, 189, 248, 0.40);
+    }
+    .mode-btn.active-offline {
+      background: rgba(251, 191, 36, 0.18);
+      color: #fde68a;
+      border-color: rgba(251, 191, 36, 0.40);
+    }
+    .mode-btn.locked {
+      opacity: 0.45;
+      color: var(--text-muted);
+    }
+
+    .preview-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-soft);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
 
     .primary-btn {
       width: 100%;
-      padding: 12px;
-      border-radius: 12px;
-      background: var(--text-primary);
-      color: #06070a;
+      padding: 12.5px;
+      border-radius: 14px;
+      background: linear-gradient(155deg, #ffffff 0%, #e2e8f0 100%);
+      color: #000000;
       font-size: 13.5px;
       font-weight: 800;
+      transition: transform 120ms ease;
     }
-    .primary-btn.emerald { background: var(--emerald); color: #06070a; }
-    .btn-row-2 { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
+    .primary-btn:active { transform: scale(0.97); }
+    .primary-btn.emerald {
+      background: linear-gradient(155deg, #34d399 0%, #10b981 100%);
+      color: #000000;
+    }
+
+    .btn-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 8px;
+    }
+    .btn-secondary {
+      padding: 11.5px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 700;
+      transition: transform 120ms ease;
+    }
+    .btn-secondary:active { transform: scale(0.96); }
+    .btn-danger {
+      padding: 11.5px;
+      border-radius: 13px;
+      background: linear-gradient(155deg, #fb7185 0%, #e11d48 100%);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      transition: transform 120ms ease;
+    }
+    .btn-danger:active { transform: scale(0.96); }
 
     .confirm-box {
       width: 100%;
       max-width: 320px;
-      background: var(--bg-elevated);
+      background: var(--glass-solid);
       border: 1px solid var(--border-strong);
-      border-radius: 20px;
+      box-shadow: var(--rim-top), 0 16px 36px rgba(0, 0, 0, 0.85);
+      border-radius: 22px;
       padding: 20px;
       text-align: center;
     }
     .confirm-title { font-size: 16px; font-weight: 800; margin-bottom: 6px; }
-    .confirm-msg { font-size: 12.5px; color: var(--text-secondary); margin-bottom: 18px; }
+    .confirm-msg { font-size: 12.5px; color: var(--text-secondary); margin-bottom: 16px; }
     .confirm-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .btn-secondary {
-      padding: 10px;
-      border-radius: 11px;
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--text-primary);
-      font-size: 13px;
-      font-weight: 700;
-    }
-    .btn-danger {
-      padding: 10px;
-      border-radius: 11px;
-      background: var(--rose);
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 700;
-    }
 
     .toast {
       position: fixed;
-      bottom: 80px;
+      bottom: 82px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 70;
       max-width: calc(100vw - 28px);
       text-align: center;
-      background: var(--bg-elevated);
+      background: #161b26;
       border: 1px solid var(--border-strong);
+      box-shadow: var(--rim-soft), 0 8px 20px rgba(0, 0, 0, 0.78);
       color: var(--text-primary);
       font-size: 12px;
       font-weight: 700;
       padding: 9px 16px;
       border-radius: var(--radius-full);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.72);
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 140ms ease, visibility 140ms ease;
     }
-    .toast.hidden { display: none; pointer-events: none; }
+    .toast.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
   </style>
 </head>
 <body>
 
   <div class="app-shell">
 
-    <!-- 1. TOP HEADER & MONTH SWITCHER -->
+    <!-- 1. STICKY TOP MONTH HEADER -->
     <header class="top-header">
-      <div class="header-row-1">
-        <div class="brand-wrap">
-          <span class="brand-dot"></span>
-          <span class="brand-title">My Budget</span>
-        </div>
-
-        <div class="menu-wrapper">
-          <button id="menuBtn" class="icon-btn" aria-label="Menu">
-            <svg width="19" height="19" fill="currentColor" viewBox="0 0 24 24">
-              <circle cx="12" cy="5" r="1.9" />
-              <circle cx="12" cy="12" r="1.9" />
-              <circle cx="12" cy="19" r="1.9" />
-            </svg>
-          </button>
-
-          <div id="menuDropdown" class="menu-dropdown hidden">
-            <button id="exportJsonBtn" class="menu-item">Export JSON Backup</button>
-            <button id="importJsonBtn" class="menu-item">Import JSON Backup</button>
-            <button id="exportCsvBtn" class="menu-item">Export CSV</button>
-            <button id="colorLimitsBtn" class="menu-item">Spend Color Limits</button>
-            <div class="menu-divider"></div>
-            <button id="clearMonthBtn" class="menu-item danger">Reset Current Month</button>
-          </div>
-          <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
-        </div>
-      </div>
-
-      <div class="header-row-2">
+      <div class="header-bar">
         <div class="month-nav">
-          <button id="prevMonthBtn" class="icon-btn" aria-label="Previous Month">
-            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+          <button id="prevMonthBtn" class="circle-glass-btn" aria-label="Previous Month">
+            <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
             </svg>
           </button>
-          <span id="monthYearLabel" class="month-label">December 2026</span>
-          <button id="nextMonthBtn" class="icon-btn" aria-label="Next Month">
-            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+
+          <div class="month-title-wrap">
+            <span id="monthYearLabel" class="month-label">December 2026</span>
+            <span id="headerSubtitle" class="header-subtitle">Current Month · Tap any day</span>
+          </div>
+
+          <button id="nextMonthBtn" class="circle-glass-btn" aria-label="Next Month">
+            <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
             </svg>
           </button>
         </div>
 
-        <button id="todayPillBtn" class="today-pill hidden">Today</button>
+        <div class="header-right">
+          <button id="todayPillBtn" class="today-pill hidden">Today</button>
+
+          <div class="menu-wrapper">
+            <button id="menuBtn" class="circle-glass-btn" aria-label="Menu">
+              <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24">
+                <circle cx="12" cy="5" r="1.8" />
+                <circle cx="12" cy="12" r="1.8" />
+                <circle cx="12" cy="19" r="1.8" />
+              </svg>
+            </button>
+
+            <div id="menuDropdown" class="menu-dropdown hidden">
+              <button id="colorLimitsBtn" class="menu-item">Spend Color Limits</button>
+              <div class="menu-divider"></div>
+              <button id="exportJsonBtn" class="menu-item">Export JSON Backup</button>
+              <button id="importJsonBtn" class="menu-item">Import JSON Backup</button>
+              <button id="exportCsvBtn" class="menu-item">Export CSV</button>
+              <div class="menu-divider"></div>
+              <button id="clearMonthBtn" class="menu-item danger">Clear Current Month</button>
+            </div>
+            <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
+          </div>
+        </div>
       </div>
     </header>
 
-    <!-- 2. MONTHLY SUMMARY CARD -->
+    <!-- 2. COLLAPSIBLE DASHBOARD GLASS CARD -->
     <section class="section-pad">
       <div id="summaryCard" class="summary-card">
         <div class="summary-header">
@@ -1289,28 +1417,26 @@ html
         </div>
 
         <div class="summary-collapsible">
-          <!-- Interactive SVG Donut Chart + Legend -->
+          <!-- Pure SVG Donut Chart + Raised Crystal Centerpiece -->
           <div class="chart-layout">
             <div class="pie-container">
               <svg id="pieSvg" class="pie-svg" viewBox="0 0 140 140" aria-label="Monthly Budget Chart"></svg>
               <div class="pie-center">
-                <div id="pieCenterLabel" class="pie-center-label">Spent</div>
-                <div id="pieCenterValue" class="pie-center-value tabular-nums">0%</div>
-                <div id="pieCenterSub" class="pie-center-sub tabular-nums">₹0 budget</div>
+                <div id="pieCenterLabel" class="pie-center-label">Left</div>
+                <div id="pieCenterValue" class="pie-center-value tabular-nums">₹0</div>
+                <div id="pieCenterSub" class="pie-center-sub tabular-nums">0% left</div>
               </div>
             </div>
             <div id="pieLegend" class="pie-legend"></div>
           </div>
 
-          <!-- Dual Wallet Cards -->
+          <!-- Dual Glass Wallet Cards -->
           <div class="wallet-grid">
             <button id="editOnlineCardBtn" class="wallet-card">
-              <div class="wallet-top">
-                <span class="wallet-badge online">
-                  <span class="dot" style="background: var(--cyan);"></span>
-                  Online (UPI)
-                </span>
-              </div>
+              <span class="wallet-badge online">
+                <span class="dot" style="background: var(--sky);"></span>
+                ONLINE (UPI)
+              </span>
               <div id="onlineLeftVal" class="wallet-remaining tabular-nums">₹0</div>
               <div class="wallet-meta tabular-nums">
                 <span>Spent <strong id="onlineSpentVal">₹0</strong></span>
@@ -1318,17 +1444,15 @@ html
               </div>
               <div id="onlineTopupSub" class="wallet-sub tabular-nums hidden">Base ₹0 + ₹0</div>
               <div class="progress-track">
-                <div id="onlineProgressFill" class="progress-fill" style="width: 0%; background: var(--cyan);"></div>
+                <div id="onlineProgressFill" class="progress-fill" style="width: 0%; background: var(--sky);"></div>
               </div>
             </button>
 
             <button id="editOfflineCardBtn" class="wallet-card">
-              <div class="wallet-top">
-                <span class="wallet-badge offline">
-                  <span class="dot" style="background: var(--amber);"></span>
-                  Offline (Cash)
-                </span>
-              </div>
+              <span class="wallet-badge offline">
+                <span class="dot" style="background: var(--amber);"></span>
+                OFFLINE (CASH)
+              </span>
               <div id="offlineLeftVal" class="wallet-remaining tabular-nums">₹0</div>
               <div class="wallet-meta tabular-nums">
                 <span>Spent <strong id="offlineSpentVal">₹0</strong></span>
@@ -1341,9 +1465,9 @@ html
             </button>
           </div>
 
-          <!-- Action Buttons: Set Budget & Gated + Add Top-Up -->
+          <!-- Action Buttons: + Set Budget & Gated + Add Top-Up -->
           <div class="summary-actions">
-            <button id="setBudgetActionBtn" class="action-btn action-btn-budget">Set Budget</button>
+            <button id="setBudgetActionBtn" class="action-btn action-btn-budget">+ Set Budget</button>
             <button id="addTopupActionBtn" class="action-btn action-btn-topup locked">
               <span id="summaryTopupIcon"></span>
               + Add Top-Up
@@ -1351,49 +1475,55 @@ html
           </div>
         </div>
 
-        <!-- Combined Totals Bar (Always visible) -->
+        <!-- Bottom Summary Bar -->
         <div class="totals-box">
           <div class="totals-grid tabular-nums">
             <div class="total-cell">
-              <span class="total-label">Left</span>
-              <span id="totalLeftVal" class="total-val healthy">₹0</span>
-            </div>
-            <div class="total-cell">
-              <span class="total-label">Spent</span>
-              <span id="totalSpentVal" class="total-val">₹0</span>
-            </div>
-            <div class="total-cell">
-              <span class="total-label">Budget</span>
+              <span class="total-label">Total Budget</span>
               <span id="totalBudgetVal" class="total-val">₹0</span>
             </div>
             <div class="total-cell">
-              <span class="total-label">Daily Avg</span>
-              <span id="dailyAvgVal" class="total-val">₹0</span>
+              <span class="total-label">Total Spent</span>
+              <span id="totalSpentVal" class="total-val">₹0</span>
+            </div>
+            <div class="total-cell">
+              <span class="total-label">Total Left</span>
+              <span id="totalLeftVal" class="total-val healthy">₹0</span>
             </div>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. DATED TOP-UP HISTORY SECTION -->
-    <section class="section-pad">
-      <div class="topup-card">
-        <div class="topup-header">
-          <div class="topup-title-wrap">
-            <span class="topup-title">Top-Ups (Extra Funds)</span>
-            <span id="topupTotalPill" class="topup-pill tabular-nums hidden">+₹0</span>
+          <div class="progress-track">
+            <div id="overallProgressFill" class="progress-fill" style="width: 0%; background: var(--emerald);"></div>
           </div>
         </div>
-        <div id="topupHistoryBody"></div>
       </div>
     </section>
 
-    <!-- 4. SPEND INTENSITY FILTER BAR & DAILY LOG TABLE -->
-    <main class="section-pad">
-      <div id="spendFilterBar" class="filter-bar"></div>
+    <!-- 3. COLLAPSIBLE TOP-UPS (EXTRA FUNDS) CARD -->
+    <section class="section-pad">
+      <div id="topupCard" class="topup-card">
+        <div class="topup-header">
+          <button id="toggleTopupCardBtn" class="topup-toggle-btn" aria-expanded="true">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+            <span>Top-Ups (Extra Funds)</span>
+            <span id="topupTotalPill" class="topup-pill tabular-nums hidden">+₹0</span>
+          </button>
 
-      <div class="table-toolbar">
-        <span class="table-heading">Daily Log</span>
+          <button id="headerTopupBtn" class="mini-topup-btn locked">
+            <span id="headerTopupIcon"></span>
+            + Top-Up
+          </button>
+        </div>
+
+        <div id="topupHistoryBody" class="topup-collapsible"></div>
+      </div>
+    </section>
+
+    <!-- 4. SLEEK CARD-BASED DAILY LOG -->
+    <main class="section-pad">
+      <div class="log-header-row">
+        <span class="log-title">Daily Log</span>
         <div class="balance-toggle" role="group">
           <button class="bal-btn active" data-mode="all">All Left</button>
           <button class="bal-btn" data-mode="online">Online</button>
@@ -1401,22 +1531,12 @@ html
         </div>
       </div>
 
-      <div class="notes-table-wrap">
-        <table class="notes-table">
-          <thead>
-            <tr>
-              <th class="col-date">Date</th>
-              <th class="col-day">Day</th>
-              <th class="col-spend">Spend</th>
-              <th id="leftColHeader" class="col-left">Left ₹</th>
-            </tr>
-          </thead>
-          <tbody id="expenseTableBody"></tbody>
-        </table>
-      </div>
+      <div id="spendFilterBar" class="filter-bar"></div>
+
+      <div id="dayCardsContainer" class="day-cards-list"></div>
     </main>
 
-    <!-- 5. FLOATING + ADD SPEND BUTTON -->
+    <!-- 5. FLOATING GLOSSY PILL (+ ADD SPEND) -->
     <div class="fab-wrap">
       <button id="quickAddBtn" class="fab-btn">
         <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
@@ -1428,70 +1548,64 @@ html
 
   </div>
 
-  <!-- MODAL 1: DAY DETAIL (SPENDS + TOP-UPS) -->
-  <div id="dayModalBackdrop" class="modal-backdrop hidden">
+  <!-- MODAL 1: ADD / EDIT DAILY SPEND -->
+  <div id="spendModalBackdrop" class="modal-backdrop hidden">
     <div class="sheet">
       <div class="sheet-handle"></div>
       <div class="sheet-header">
         <div>
-          <h2 id="dayModalTitle" class="sheet-title">15 Dec · Tue</h2>
-          <div id="dayStatusBadge" style="margin-top:4px;"></div>
+          <h2 id="spendModalTitle" class="sheet-title">Daily Spend</h2>
+          <p id="spendModalSub" class="sheet-sub">Log UPI &amp; Cash expenses</p>
         </div>
-        <div style="display:flex; align-items:center; gap:6px;">
-          <select id="dayDateSelect" class="date-select" aria-label="Select Date"></select>
-          <button id="closeDayModalBtn" class="icon-btn" aria-label="Close">
-            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
+        <button id="closeSpendModalBtn" class="circle-glass-btn" aria-label="Close">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
       </div>
 
-      <div id="dayEntriesContainer" class="entries-list"></div>
-
-      <div class="form-divider">
-        <div class="mode-switch">
-          <button type="button" id="dayTabSpendBtn" class="mode-btn active-neutral">Add Spend</button>
-          <button type="button" id="dayTabTopupBtn" class="mode-btn">
-            <span id="dayTabTopupIcon"></span>
-            + Add Top-Up
-          </button>
+      <form id="spendForm" class="form-stack">
+        <div>
+          <div class="form-label-row"><span>Date</span></div>
+          <select id="spendDateSelect" class="field-input" aria-label="Select Date"></select>
         </div>
 
-        <form id="dayEntryForm" style="display:flex; flex-direction:column; gap:11px;">
-          <div class="form-label-row">
-            <span id="dayFormModeLabel">New Spend</span>
-            <button type="button" id="cancelEditDayBtn" style="display:none; color: var(--rose); font-size:11px; font-weight:700;">Cancel Edit</button>
-          </div>
-
-          <div class="mode-switch">
-            <button type="button" id="dayTypeOnlineBtn" class="mode-btn active-online">
-              <span class="dot" style="background: var(--cyan);"></span>
-              Online (UPI)
-            </button>
-            <button type="button" id="dayTypeOfflineBtn" class="mode-btn">
-              <span class="dot" style="background: var(--amber);"></span>
-              Offline (Cash)
-            </button>
-          </div>
-
-          <div class="input-row">
+        <div class="input-grid-2">
+          <div>
+            <div class="form-label-row"><span style="color: var(--sky);">Online (UPI)</span></div>
             <div class="input-wrap">
               <span class="input-prefix">₹</span>
-              <input type="number" id="dayAmountInput" class="field-input has-prefix tabular-nums" inputmode="decimal" step="any" min="0" required placeholder="Amount" />
-            </div>
-            <div class="input-wrap">
-              <input type="text" id="dayNoteInput" class="field-input" maxlength="28" placeholder="Note (e.g. ML, Food)" />
+              <input type="number" id="spendOnlineInput" class="field-input has-prefix tabular-nums" inputmode="decimal" step="any" min="0" placeholder="0" />
             </div>
           </div>
+          <div>
+            <div class="form-label-row"><span style="color: var(--amber);">Offline (Cash)</span></div>
+            <div class="input-wrap">
+              <span class="input-prefix">₹</span>
+              <input type="number" id="spendOfflineInput" class="field-input has-prefix tabular-nums" inputmode="decimal" step="any" min="0" placeholder="0" />
+            </div>
+          </div>
+        </div>
 
-          <button type="submit" id="daySubmitBtn" class="primary-btn">Add Spend</button>
-        </form>
-      </div>
+        <div>
+          <div class="form-label-row"><span>Note (Optional)</span></div>
+          <input type="text" id="spendNoteInput" class="field-input" maxlength="40" placeholder="e.g. Tea, Auto, Groceries" />
+        </div>
+
+        <div class="preview-bar">
+          <span>Day Total Preview</span>
+          <span id="spendPreviewPill" class="tabular-nums" style="font-weight:700; color:var(--text-muted);">₹0</span>
+        </div>
+
+        <div class="btn-row-2">
+          <button type="button" id="clearDaySpendBtn" class="btn-secondary">Clear Day</button>
+          <button type="submit" class="primary-btn">Save Spend</button>
+        </div>
+      </form>
     </div>
   </div>
 
-  <!-- MODAL 2: SET BASE MONTHLY BUDGET -->
+  <!-- MODAL 2: SET MONTHLY BUDGET -->
   <div id="budgetModalBackdrop" class="modal-backdrop hidden">
     <div class="sheet">
       <div class="sheet-handle"></div>
@@ -1500,17 +1614,17 @@ html
           <h2 class="sheet-title">Set Monthly Budget</h2>
           <p id="budgetModalMonthLabel" class="sheet-sub">December 2026</p>
         </div>
-        <button id="closeBudgetModalBtn" class="icon-btn" aria-label="Close">
-          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+        <button id="closeBudgetModalBtn" class="circle-glass-btn" aria-label="Close">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
       </div>
 
-      <form id="budgetForm" style="display:flex; flex-direction:column; gap:13px;">
+      <form id="budgetForm" class="form-stack">
         <div>
-          <div class="form-label-row" style="margin-bottom:6px;">
-            <span style="color: var(--cyan);">Online (UPI) Base Budget</span>
+          <div class="form-label-row">
+            <span style="color: var(--sky);">Online (UPI) Base Budget</span>
             <span id="currentOnlineBudgetHint" class="tabular-nums">Current: ₹0</span>
           </div>
           <div class="input-wrap">
@@ -1520,7 +1634,7 @@ html
         </div>
 
         <div>
-          <div class="form-label-row" style="margin-bottom:6px;">
+          <div class="form-label-row">
             <span style="color: var(--amber);">Offline (Cash) Base Budget</span>
             <span id="currentOfflineBudgetHint" class="tabular-nums">Current: ₹0</span>
           </div>
@@ -1544,24 +1658,24 @@ html
           <h2 id="topupModalTitle" class="sheet-title">Add Mid-Month Top-Up</h2>
           <p id="topupModalSub" class="sheet-sub">Extra funds added this month</p>
         </div>
-        <button id="closeTopupModalBtn" class="icon-btn" aria-label="Close">
-          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+        <button id="closeTopupModalBtn" class="circle-glass-btn" aria-label="Close">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
       </div>
 
-      <form id="topupForm" style="display:flex; flex-direction:column; gap:12px;">
+      <form id="topupForm" class="form-stack">
         <div>
-          <div class="form-label-row" style="margin-bottom:6px;"><span>Date Added</span></div>
+          <div class="form-label-row"><span>Date Added</span></div>
           <select id="topupDateSelect" class="field-input" aria-label="Top-Up Date"></select>
         </div>
 
         <div>
-          <div class="form-label-row" style="margin-bottom:6px;"><span>Wallet</span></div>
+          <div class="form-label-row"><span>Wallet</span></div>
           <div class="mode-switch">
             <button type="button" id="topupTypeOnlineBtn" class="mode-btn active-online">
-              <span class="dot" style="background: var(--cyan);"></span>
+              <span class="dot" style="background: var(--sky);"></span>
               <span id="topupOnlineLabel">Online (UPI)</span>
             </button>
             <button type="button" id="topupTypeOfflineBtn" class="mode-btn">
@@ -1571,13 +1685,17 @@ html
           </div>
         </div>
 
-        <div class="input-row">
-          <div class="input-wrap">
-            <span class="input-prefix">₹</span>
-            <input type="number" id="topupAmountInput" class="field-input has-prefix tabular-nums" inputmode="decimal" step="any" min="0" required placeholder="Amount" />
+        <div class="input-grid-2">
+          <div>
+            <div class="form-label-row"><span>Amount</span></div>
+            <div class="input-wrap">
+              <span class="input-prefix">₹</span>
+              <input type="number" id="topupAmountInput" class="field-input has-prefix tabular-nums" inputmode="decimal" step="any" min="0" required placeholder="0" />
+            </div>
           </div>
-          <div class="input-wrap">
-            <input type="text" id="topupNoteInput" class="field-input" maxlength="28" placeholder="Note (e.g. Extra)" />
+          <div>
+            <div class="form-label-row"><span>Note</span></div>
+            <input type="text" id="topupNoteInput" class="field-input" maxlength="32" placeholder="Optional" />
           </div>
         </div>
 
@@ -1594,21 +1712,19 @@ html
       <div class="sheet-handle"></div>
       <div class="sheet-header">
         <div>
-          <h2 class="sheet-title">Daily Spend Color Limits</h2>
+          <h2 class="sheet-title">Spend Color Limits</h2>
           <p class="sheet-sub">Customize Green, Amber &amp; Red thresholds</p>
         </div>
-        <button id="closeLimitsModalBtn" class="icon-btn" aria-label="Close">
-          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+        <button id="closeLimitsModalBtn" class="circle-glass-btn" aria-label="Close">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
       </div>
 
-      <form id="limitsForm" style="display:flex; flex-direction:column; gap:13px;">
+      <form id="limitsForm" class="form-stack">
         <div>
-          <div class="form-label-row" style="margin-bottom:6px;">
-            <span style="color: var(--emerald);">Green (Low Spend) up to ₹</span>
-          </div>
+          <div class="form-label-row"><span style="color: var(--emerald);">Green (Low Spend) max ₹</span></div>
           <div class="input-wrap">
             <span class="input-prefix">₹</span>
             <input type="number" id="lowLimitInput" class="field-input has-prefix tabular-nums" inputmode="numeric" min="1" required />
@@ -1616,9 +1732,7 @@ html
         </div>
 
         <div>
-          <div class="form-label-row" style="margin-bottom:6px;">
-            <span style="color: var(--rose);">Red (High Spend) above ₹</span>
-          </div>
+          <div class="form-label-row"><span style="color: var(--amber);">Amber (Moderate) max ₹</span></div>
           <div class="input-wrap">
             <span class="input-prefix">₹</span>
             <input type="number" id="highLimitInput" class="field-input has-prefix tabular-nums" inputmode="numeric" min="2" required />
@@ -1633,11 +1747,11 @@ html
   <!-- MODAL 5: CUSTOM CONFIRMATION -->
   <div id="confirmModalBackdrop" class="modal-backdrop centered hidden">
     <div class="confirm-box">
-      <div id="confirmTitle" class="confirm-title">Reset Month?</div>
+      <div id="confirmTitle" class="confirm-title">Clear Month?</div>
       <div id="confirmMessage" class="confirm-msg">This clears all budgets, top-ups, and spends for this month.</div>
       <div class="confirm-actions">
         <button id="confirmCancelBtn" class="btn-secondary">Cancel</button>
-        <button id="confirmOkBtn" class="btn-danger">Reset</button>
+        <button id="confirmOkBtn" class="btn-danger">Clear</button>
       </div>
     </div>
   </div>
@@ -1649,57 +1763,61 @@ html
     (function () {
       'use strict';
 
-      // --- Constants ---
-      const STORAGE_KEY = 'oled_budget_tracker_v3';
-      const LEGACY_KEY = 'oled_monthly_budget_tracker_v1';
+      // =====================================================================
+      // CONSTANTS & STORAGE KEYS
+      // =====================================================================
+      const STORAGE_KEY = 'oled_budget_v5';
+      const LEGACY_KEYS = [
+        'oled_budget_v4', 'oled_budget_v3', 'oled_budget_v2', 'oled_budget_v1',
+        'oled_budget_tracker_v4', 'oled_budget_tracker_v3', 'oled_budget_tracker_v2',
+        'oled_monthly_budget_tracker_v1', 'budget_tracker_data', 'my_budget_data'
+      ];
       const MONTH_NAMES = [
         'January', 'February', 'March', 'April', 'May', 'June',
         'July', 'August', 'September', 'October', 'November', 'December'
       ];
       const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
       const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-      const LOCK_SVG = '<svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>';
+      const LOCK_SVG = '<svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>';
 
-      // --- State ---
+      // =====================================================================
+      // APP STATE
+      // =====================================================================
       const today = new Date();
       let currentYear = today.getFullYear();
       let currentMonth = today.getMonth();
-      let appData = loadAppData(); // { months: { 'YYYY-MM': {...} }, settings: { lowLimit: 25, highLimit: 60 } }
+      let appData = loadAppData();
 
       let chartMode = 'overview';     // 'overview' | 'split'
       let activeSliceId = null;
       let balanceMode = 'all';        // 'all' | 'online' | 'offline'
-      let spendFilter = 'all';        // 'all' | 'low' | 'mid' | 'high'
+      let spendFilter = 'all';        // 'all' | 'logged' | 'low' | 'mid' | 'high'
       let summaryCollapsed = false;
+      let topupCardCollapsed = false;
 
-      // Day Modal State
-      let activeDate = null;
-      let dayFormKind = 'spend';      // 'spend' | 'topup'
-      let dayEntryType = 'online';    // 'online' | 'offline'
-      let editingDayItemId = null;
-
-      // Top-Up Modal State
+      let activeSpendDay = 1;
       let topupType = 'online';
       let editingTopupId = null;
-
-      // Confirm & Toast
       let pendingConfirmCallback = null;
       let toastTimer = null;
 
-      // --- DOM Refs ---
+      // =====================================================================
+      // DOM REFERENCES
+      // =====================================================================
       const monthYearLabel = document.getElementById('monthYearLabel');
+      const headerSubtitle = document.getElementById('headerSubtitle');
       const prevMonthBtn = document.getElementById('prevMonthBtn');
       const nextMonthBtn = document.getElementById('nextMonthBtn');
       const todayPillBtn = document.getElementById('todayPillBtn');
 
       const menuBtn = document.getElementById('menuBtn');
       const menuDropdown = document.getElementById('menuDropdown');
+      const colorLimitsBtn = document.getElementById('colorLimitsBtn');
       const exportJsonBtn = document.getElementById('exportJsonBtn');
       const importJsonBtn = document.getElementById('importJsonBtn');
-      const importFileInput = document.getElementById('importFileInput');
       const exportCsvBtn = document.getElementById('exportCsvBtn');
-      const colorLimitsBtn = document.getElementById('colorLimitsBtn');
       const clearMonthBtn = document.getElementById('clearMonthBtn');
+      const importFileInput = document.getElementById('importFileInput');
 
       const summaryCard = document.getElementById('summaryCard');
       const toggleSummaryBtn = document.getElementById('toggleSummaryBtn');
@@ -1729,38 +1847,35 @@ html
       const addTopupActionBtn = document.getElementById('addTopupActionBtn');
       const summaryTopupIcon = document.getElementById('summaryTopupIcon');
 
-      const totalLeftVal = document.getElementById('totalLeftVal');
-      const totalSpentVal = document.getElementById('totalSpentVal');
       const totalBudgetVal = document.getElementById('totalBudgetVal');
-      const dailyAvgVal = document.getElementById('dailyAvgVal');
+      const totalSpentVal = document.getElementById('totalSpentVal');
+      const totalLeftVal = document.getElementById('totalLeftVal');
+      const overallProgressFill = document.getElementById('overallProgressFill');
 
+      const topupCard = document.getElementById('topupCard');
+      const toggleTopupCardBtn = document.getElementById('toggleTopupCardBtn');
       const topupTotalPill = document.getElementById('topupTotalPill');
+      const headerTopupBtn = document.getElementById('headerTopupBtn');
+      const headerTopupIcon = document.getElementById('headerTopupIcon');
       const topupHistoryBody = document.getElementById('topupHistoryBody');
 
-      const spendFilterBar = document.getElementById('spendFilterBar');
       const balanceButtons = document.querySelectorAll('.bal-btn');
-      const leftColHeader = document.getElementById('leftColHeader');
-      const expenseTableBody = document.getElementById('expenseTableBody');
+      const spendFilterBar = document.getElementById('spendFilterBar');
+      const dayCardsContainer = document.getElementById('dayCardsContainer');
       const quickAddBtn = document.getElementById('quickAddBtn');
 
-      // Day Modal
-      const dayModalBackdrop = document.getElementById('dayModalBackdrop');
-      const dayModalTitle = document.getElementById('dayModalTitle');
-      const dayStatusBadge = document.getElementById('dayStatusBadge');
-      const dayDateSelect = document.getElementById('dayDateSelect');
-      const closeDayModalBtn = document.getElementById('closeDayModalBtn');
-      const dayEntriesContainer = document.getElementById('dayEntriesContainer');
-      const dayTabSpendBtn = document.getElementById('dayTabSpendBtn');
-      const dayTabTopupBtn = document.getElementById('dayTabTopupBtn');
-      const dayTabTopupIcon = document.getElementById('dayTabTopupIcon');
-      const dayEntryForm = document.getElementById('dayEntryForm');
-      const dayFormModeLabel = document.getElementById('dayFormModeLabel');
-      const cancelEditDayBtn = document.getElementById('cancelEditDayBtn');
-      const dayTypeOnlineBtn = document.getElementById('dayTypeOnlineBtn');
-      const dayTypeOfflineBtn = document.getElementById('dayTypeOfflineBtn');
-      const dayAmountInput = document.getElementById('dayAmountInput');
-      const dayNoteInput = document.getElementById('dayNoteInput');
-      const daySubmitBtn = document.getElementById('daySubmitBtn');
+      // Spend Modal
+      const spendModalBackdrop = document.getElementById('spendModalBackdrop');
+      const spendModalTitle = document.getElementById('spendModalTitle');
+      const spendModalSub = document.getElementById('spendModalSub');
+      const closeSpendModalBtn = document.getElementById('closeSpendModalBtn');
+      const spendForm = document.getElementById('spendForm');
+      const spendDateSelect = document.getElementById('spendDateSelect');
+      const spendOnlineInput = document.getElementById('spendOnlineInput');
+      const spendOfflineInput = document.getElementById('spendOfflineInput');
+      const spendNoteInput = document.getElementById('spendNoteInput');
+      const spendPreviewPill = document.getElementById('spendPreviewPill');
+      const clearDaySpendBtn = document.getElementById('clearDaySpendBtn');
 
       // Budget Modal
       const budgetModalBackdrop = document.getElementById('budgetModalBackdrop');
@@ -1802,15 +1917,103 @@ html
       const confirmOkBtn = document.getElementById('confirmOkBtn');
       const toastEl = document.getElementById('toast');
 
-      // --- Storage & Safe Normalization ---
+      // =====================================================================
+      // BULLETPROOF STORAGE & LEGACY MIGRATION
+      // =====================================================================
+      function safeNum(val) {
+        const n = Number(val);
+        return (Number.isFinite(n) && n > 0) ? n : 0;
+      }
+
       function normalizeMonth(m) {
         const safe = (m && typeof m === 'object') ? m : {};
+        const cleanDays = {};
+
+        // Migrate v5 `days` format: { "1": { online, offline, note } }
+        if (safe.days && typeof safe.days === 'object') {
+          Object.keys(safe.days).forEach(k => {
+            const d = safe.days[k];
+            if (d && typeof d === 'object') {
+              const on = safeNum(d.online);
+              const off = safeNum(d.offline);
+              const note = typeof d.note === 'string' ? d.note.trim() : '';
+              if (on > 0 || off > 0 || note) {
+                cleanDays[String(k)] = { online: on, offline: off, note };
+              }
+            }
+          });
+        }
+
+        // Migrate legacy `entries` array-per-day format: { "1": [{ type, amount, note }] }
+        if (safe.entries && typeof safe.entries === 'object') {
+          Object.keys(safe.entries).forEach(k => {
+            const list = safe.entries[k];
+            if (Array.isArray(list) && list.length > 0 && !cleanDays[String(k)]) {
+              let on = 0, off = 0;
+              const notes = [];
+              list.forEach(item => {
+                if (item && typeof item === 'object') {
+                  const amt = safeNum(item.amount);
+                  if (item.type === 'online') on += amt;
+                  else off += amt;
+                  if (typeof item.note === 'string' && item.note.trim()) {
+                    notes.push(item.note.trim());
+                  }
+                }
+              });
+              if (on > 0 || off > 0 || notes.length) {
+                cleanDays[String(k)] = { online: on, offline: off, note: notes.join(' · ') };
+              }
+            }
+          });
+        }
+
+        const cleanTopups = [];
+        if (Array.isArray(safe.topups)) {
+          safe.topups.forEach((t, idx) => {
+            if (t && typeof t === 'object') {
+              const amt = safeNum(t.amount);
+              if (amt > 0) {
+                cleanTopups.push({
+                  id: typeof t.id === 'string' && t.id ? t.id : `tu-${Date.now()}-${idx}`,
+                  day: Math.min(31, Math.max(1, parseInt(t.day, 10) || 1)),
+                  type: t.type === 'offline' ? 'offline' : 'online',
+                  amount: amt,
+                  note: typeof t.note === 'string' ? t.note.trim() : ''
+                });
+              }
+            }
+          });
+        }
+
         return {
-          onlineBudget: Math.max(0, Number(safe.onlineBudget) || 0),
-          offlineBudget: Math.max(0, Number(safe.offlineBudget) || 0),
-          entries: (safe.entries && typeof safe.entries === 'object') ? safe.entries : {},
-          topups: Array.isArray(safe.topups) ? safe.topups : []
+          onlineBudget: safeNum(safe.onlineBudget),
+          offlineBudget: safeNum(safe.offlineBudget),
+          days: cleanDays,
+          topups: cleanTopups
         };
+      }
+
+      function parseStateObject(parsed) {
+        if (!parsed || typeof parsed !== 'object') return null;
+        if (parsed.months && typeof parsed.months === 'object') {
+          const months = {};
+          Object.keys(parsed.months).forEach(k => {
+            if (/^\d{4}-\d{2}$/.test(k)) {
+              months[k] = normalizeMonth(parsed.months[k]);
+            }
+          });
+          const low = Math.max(1, parseInt(parsed.settings && parsed.settings.lowLimit, 10) || 25);
+          const high = Math.max(low + 1, parseInt(parsed.settings && parsed.settings.highLimit, 10) || 60);
+          return { months, settings: { lowLimit: low, highLimit: high } };
+        }
+        const monthKeys = Object.keys(parsed).filter(k => /^\d{4}-\d{2}$/.test(k));
+        if (monthKeys.length > 0) {
+          const months = {};
+          monthKeys.forEach(k => { months[k] = normalizeMonth(parsed[k]); });
+          return { months, settings: { lowLimit: 25, highLimit: 60 } };
+        }
+        return null;
       }
 
       function loadAppData() {
@@ -1818,29 +2021,23 @@ html
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed && typeof parsed === 'object') {
-              const months = (parsed.months && typeof parsed.months === 'object') ? parsed.months : {};
-              Object.keys(months).forEach(k => { months[k] = normalizeMonth(months[k]); });
-              const low = Math.max(1, Number(parsed.settings && parsed.settings.lowLimit) || 25);
-              const high = Math.max(low + 1, Number(parsed.settings && parsed.settings.highLimit) || 60);
-              return { months, settings: { lowLimit: low, highLimit: high } };
-            }
+            const state = parseStateObject(JSON.parse(raw));
+            if (state) return state;
           }
-          // Migrate legacy v1 data if present
-          const legacyRaw = localStorage.getItem(LEGACY_KEY);
-          if (legacyRaw) {
-            const legacy = JSON.parse(legacyRaw);
-            if (legacy && typeof legacy === 'object') {
-              const months = {};
-              Object.keys(legacy).forEach(k => { months[k] = normalizeMonth(legacy[k]); });
-              const migrated = { months, settings: { lowLimit: 25, highLimit: 60 } };
-              localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
-              return migrated;
+          for (let i = 0; i < LEGACY_KEYS.length; i++) {
+            const legacyRaw = localStorage.getItem(LEGACY_KEYS[i]);
+            if (legacyRaw) {
+              try {
+                const state = parseStateObject(JSON.parse(legacyRaw));
+                if (state) {
+                  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                  return state;
+                }
+              } catch (e) { /* skip corrupted legacy key */ }
             }
           }
         } catch (e) {
-          // Safe fallback if localStorage is blocked or corrupted
+          // Safe fallback if storage is blocked or corrupted
         }
         return fallback;
       }
@@ -1853,6 +2050,9 @@ html
         }
       }
 
+      // =====================================================================
+      // HELPERS
+      // =====================================================================
       function getMonthKey(y, m) {
         return `${y}-${String(m + 1).padStart(2, '0')}`;
       }
@@ -1870,18 +2070,16 @@ html
       }
 
       function hasBaseBudget(data = getMonthData()) {
-        return (Number(data.onlineBudget) || 0) > 0 || (Number(data.offlineBudget) || 0) > 0;
+        return data.onlineBudget > 0 || data.offlineBudget > 0;
       }
 
       function hasWalletBaseBudget(type, data = getMonthData()) {
-        return type === 'online'
-          ? (Number(data.onlineBudget) || 0) > 0
-          : (Number(data.offlineBudget) || 0) > 0;
+        return type === 'online' ? data.onlineBudget > 0 : data.offlineBudget > 0;
       }
 
       function getDefaultTopupWallet(data = getMonthData()) {
-        if ((Number(data.onlineBudget) || 0) > 0) return 'online';
-        if ((Number(data.offlineBudget) || 0) > 0) return 'offline';
+        if (data.onlineBudget > 0) return 'online';
+        if (data.offlineBudget > 0) return 'offline';
         return 'online';
       }
 
@@ -1893,8 +2091,9 @@ html
       }
 
       function formatINR(num, symbol = true) {
-        const isNeg = num < 0;
-        const abs = Math.abs(Number(num) || 0);
+        const val = Number(num) || 0;
+        const isNeg = val < 0;
+        const abs = Math.abs(val);
         const str = abs.toLocaleString('en-IN', {
           maximumFractionDigits: 2,
           minimumFractionDigits: abs % 1 === 0 ? 0 : 2
@@ -1911,94 +2110,78 @@ html
           .replace(/'/g, '&#39;');
       }
 
-      // --- Modal Scroll Lock Helper (Always restores cleanly) ---
-      function updateBodyScrollLock() {
-        const anyOpen = [
-          dayModalBackdrop,
-          budgetModalBackdrop,
-          topupModalBackdrop,
-          limitsModalBackdrop,
-          confirmModalBackdrop
-        ].some(el => !el.classList.contains('hidden'));
-        document.body.style.overflow = anyOpen ? 'hidden' : '';
-      }
-
       function showToast(msg) {
         toastEl.textContent = msg;
         toastEl.classList.remove('hidden');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2400);
+        toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2300);
       }
 
       function handleLockedTopupTap() {
         showToast('Set a monthly budget first before adding top-ups');
         setBudgetActionBtn.classList.add('pulse');
-        setTimeout(() => setBudgetActionBtn.classList.remove('pulse'), 1300);
+        setTimeout(() => setBudgetActionBtn.classList.remove('pulse'), 1200);
       }
 
       function populateDateSelect(selectEl, selectedDay) {
         const daysInMonth = getDaysInMonth(currentYear, currentMonth);
-        selectEl.innerHTML = '';
+        const frag = document.createDocumentFragment();
         for (let d = 1; d <= daysInMonth; d++) {
           const dName = DAY_NAMES[new Date(currentYear, currentMonth, d).getDay()];
           const opt = document.createElement('option');
-          opt.value = d;
+          opt.value = String(d);
           opt.textContent = `${d} ${SHORT_MONTHS[currentMonth]} (${dName})`;
           if (d === selectedDay) opt.selected = true;
-          selectEl.appendChild(opt);
+          frag.appendChild(opt);
         }
+        selectEl.replaceChildren(frag);
       }
 
-      // --- Calculations ---
+      // =====================================================================
+      // CALCULATIONS
+      // =====================================================================
       function calculateTotals(data) {
-        let offlineSpent = 0;
         let onlineSpent = 0;
-        let daysWithSpend = 0;
+        let offlineSpent = 0;
 
-        Object.values(data.entries || {}).forEach(list => {
-          if (Array.isArray(list) && list.length > 0) {
-            let daySum = 0;
-            list.forEach(e => {
-              const amt = Number(e.amount) || 0;
-              daySum += amt;
-              if (e.type === 'online') onlineSpent += amt;
-              else offlineSpent += amt;
-            });
-            if (daySum > 0) daysWithSpend++;
+        Object.values(data.days).forEach(d => {
+          if (d) {
+            onlineSpent += safeNum(d.online);
+            offlineSpent += safeNum(d.offline);
           }
         });
 
-        let offlineTopup = 0;
         let onlineTopup = 0;
-        (data.topups || []).forEach(t => {
-          const amt = Number(t.amount) || 0;
-          if (t.type === 'online') onlineTopup += amt;
-          else offlineTopup += amt;
+        let offlineTopup = 0;
+        data.topups.forEach(t => {
+          if (t.type === 'online') onlineTopup += safeNum(t.amount);
+          else offlineTopup += safeNum(t.amount);
         });
 
-        const baseOfflineBudget = Number(data.offlineBudget) || 0;
-        const baseOnlineBudget = Number(data.onlineBudget) || 0;
-        const baseTotalBudget = baseOfflineBudget + baseOnlineBudget;
+        const baseOnlineBudget = data.onlineBudget;
+        const baseOfflineBudget = data.offlineBudget;
+        const baseTotalBudget = baseOnlineBudget + baseOfflineBudget;
 
-        const totalTopup = offlineTopup + onlineTopup;
-        const offlineBudget = baseOfflineBudget + offlineTopup;
+        const totalTopup = onlineTopup + offlineTopup;
         const onlineBudget = baseOnlineBudget + onlineTopup;
-        const totalBudget = offlineBudget + onlineBudget;
-        const totalSpent = offlineSpent + onlineSpent;
+        const offlineBudget = baseOfflineBudget + offlineTopup;
+        const totalBudget = onlineBudget + offlineBudget;
+        const totalSpent = onlineSpent + offlineSpent;
 
         return {
-          baseOfflineBudget, baseOnlineBudget, baseTotalBudget,
-          offlineTopup, onlineTopup, totalTopup,
-          offlineBudget, onlineBudget, totalBudget,
-          offlineSpent, onlineSpent, totalSpent,
-          offlineLeft: offlineBudget - offlineSpent,
+          baseOnlineBudget, baseOfflineBudget, baseTotalBudget,
+          onlineTopup, offlineTopup, totalTopup,
+          onlineBudget, offlineBudget, totalBudget,
+          onlineSpent, offlineSpent, totalSpent,
           onlineLeft: onlineBudget - onlineSpent,
-          totalLeft: totalBudget - totalSpent,
-          dailyAvg: daysWithSpend > 0 ? totalSpent / daysWithSpend : 0
+          offlineLeft: offlineBudget - offlineSpent,
+          totalLeft: totalBudget - totalSpent
         };
       }
 
-      // --- Interactive SVG Donut Chart (Handles 0, single 100% slice, and overspend cleanly) ---
+      // =====================================================================
+      // PURE SVG DONUT CHART (NO BLUR FILTERS)
+      // =====================================================================
       function polarToCartesian(cx, cy, r, angleDeg) {
         const rad = (angleDeg - 90) * Math.PI / 180;
         return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
@@ -2016,73 +2199,90 @@ html
       }
 
       function renderPieChart(totals) {
-        const cx = 70, cy = 70, rOuter = 62, rInner = 42;
-        let slices = [];
+        const cx = 70, cy = 70, rOuter = 62, rInner = 45;
+        const defs = `
+          <defs>
+            <linearGradient id="gOnline" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#38bdf8" />
+              <stop offset="100%" stop-color="#0a84ff" />
+            </linearGradient>
+            <linearGradient id="gOffline" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fde047" />
+              <stop offset="100%" stop-color="#f59e0b" />
+            </linearGradient>
+            <linearGradient id="gRemain" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#34d399" />
+              <stop offset="100%" stop-color="#10b981" />
+            </linearGradient>
+            <linearGradient id="gOver" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fb7185" />
+              <stop offset="100%" stop-color="#f43f5e" />
+            </linearGradient>
+          </defs>
+        `;
 
+        let slices = [];
         if (chartMode === 'overview') {
           const remaining = Math.max(0, totals.totalLeft);
           const over = totals.totalLeft < 0 ? Math.abs(totals.totalLeft) : 0;
           slices = [
-            { id: 'online', label: 'Online (UPI)', value: totals.onlineSpent, color: '#38bdf8' },
-            { id: 'offline', label: 'Offline (Cash)', value: totals.offlineSpent, color: '#fbbf24' }
+            { id: 'online', label: 'Online (UPI)', value: totals.onlineSpent, fill: 'url(#gOnline)', dot: '#38bdf8' },
+            { id: 'offline', label: 'Offline (Cash)', value: totals.offlineSpent, fill: 'url(#gOffline)', dot: '#fbbf24' }
           ];
           if (over > 0) {
-            slices.push({ id: 'over', label: 'Over Budget', value: over, color: '#f43f5e' });
+            slices.push({ id: 'over', label: 'Over Budget', value: over, fill: 'url(#gOver)', dot: '#f43f5e' });
           } else {
-            slices.push({ id: 'remaining', label: 'Remaining', value: remaining, color: '#10b981' });
+            slices.push({ id: 'remaining', label: 'Remaining', value: remaining, fill: 'url(#gRemain)', dot: '#34d399' });
           }
         } else {
           slices = [
-            { id: 'online', label: 'Online (UPI)', value: totals.onlineSpent, color: '#38bdf8' },
-            { id: 'offline', label: 'Offline (Cash)', value: totals.offlineSpent, color: '#fbbf24' }
+            { id: 'online', label: 'Online (UPI)', value: totals.onlineSpent, fill: 'url(#gOnline)', dot: '#38bdf8' },
+            { id: 'offline', label: 'Offline (Cash)', value: totals.offlineSpent, fill: 'url(#gOffline)', dot: '#fbbf24' }
           ];
         }
 
         const totalValue = slices.reduce((sum, s) => sum + s.value, 0);
 
         if (totalValue <= 0) {
-          pieSvg.innerHTML = `<circle cx="${cx}" cy="${cy}" r="${(rOuter + rInner) / 2}" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="${rOuter - rInner}" />`;
+          pieSvg.innerHTML = `${defs}<circle cx="${cx}" cy="${cy}" r="${(rOuter + rInner) / 2}" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="${rOuter - rInner}" />`;
           pieCenterLabel.textContent = chartMode === 'overview' ? 'No Budget' : 'No Spends';
           pieCenterValue.textContent = '₹0';
-          pieCenterSub.textContent = chartMode === 'overview' ? 'Set budget' : 'Log spend';
+          pieCenterSub.textContent = chartMode === 'overview' ? 'Set Budget' : 'Log spend';
         } else {
           const nonZero = slices.filter(s => s.value > 0);
+          let paths = '';
           if (nonZero.length === 1) {
             const s = nonZero[0];
-            const isActive = activeSliceId === s.id;
-            pieSvg.innerHTML = `
-              <circle cx="${cx}" cy="${cy}" r="${(rOuter + rInner) / 2}"
-                fill="none" stroke="${s.color}" stroke-width="${rOuter - rInner}"
-                data-slice-id="${s.id}" class="pie-slice ${isActive ? 'active' : ''}" />
-            `;
+            paths = `<circle cx="${cx}" cy="${cy}" r="${(rOuter + rInner) / 2}" fill="none" stroke="${s.fill}" stroke-width="${rOuter - rInner}" data-slice-id="${s.id}" class="pie-slice ${activeSliceId === s.id ? 'active' : ''}" />`;
           } else {
             let currentAngle = 0;
-            pieSvg.innerHTML = nonZero.map(s => {
+            paths = nonZero.map(s => {
               const angle = (s.value / totalValue) * 360;
-              const gap = 1.6;
+              const gap = 2.0;
               const d = describeArcPath(cx, cy, rOuter, rInner, currentAngle + gap / 2, currentAngle + angle - gap / 2);
               currentAngle += angle;
               const isActive = activeSliceId === s.id;
               const isDimmed = activeSliceId && activeSliceId !== s.id;
-              return `<path d="${d}" fill="${s.color}" data-slice-id="${s.id}" class="pie-slice ${isActive ? 'active' : ''} ${isDimmed ? 'dimmed' : ''}" />`;
+              return `<path d="${d}" fill="${s.fill}" data-slice-id="${s.id}" class="pie-slice ${isActive ? 'active' : ''} ${isDimmed ? 'dimmed' : ''}" />`;
             }).join('');
           }
+          pieSvg.innerHTML = defs + paths;
 
           const activeSlice = slices.find(s => s.id === activeSliceId && s.value > 0);
           if (activeSlice) {
             const pct = Math.round((activeSlice.value / totalValue) * 100);
-            pieCenterLabel.textContent = activeSlice.label;
+            pieCenterLabel.textContent = activeSlice.label.split(' ')[0];
             pieCenterValue.textContent = formatINR(activeSlice.value);
             pieCenterSub.textContent = `${pct}%`;
           } else if (chartMode === 'overview') {
-            const pct = totals.totalBudget > 0 ? Math.round((totals.totalSpent / totals.totalBudget) * 100) : 100;
-            pieCenterLabel.textContent = totals.totalLeft < 0 ? 'Over Budget' : 'Spent';
-            pieCenterValue.textContent = `${pct}%`;
-            pieCenterSub.textContent = `${formatINR(totals.totalBudget)} total`;
+            const leftPct = totals.totalBudget > 0 ? Math.round((Math.max(0, totals.totalLeft) / totals.totalBudget) * 100) : 0;
+            pieCenterLabel.textContent = totals.totalLeft < 0 ? 'Over' : 'Left';
+            pieCenterValue.textContent = formatINR(totals.totalLeft);
+            pieCenterSub.textContent = totals.totalLeft < 0 ? 'Over limit' : `${leftPct}% left`;
           } else {
-            pieCenterLabel.textContent = 'Total Spent';
+            pieCenterLabel.textContent = 'Spent';
             pieCenterValue.textContent = formatINR(totals.totalSpent);
-            pieCenterSub.textContent = 'Online vs Cash';
+            pieCenterSub.textContent = 'UPI vs Cash';
           }
         }
 
@@ -2092,7 +2292,7 @@ html
           return `
             <div class="legend-item ${isActive ? 'active' : ''}" data-slice-id="${s.id}">
               <div class="legend-left">
-                <span class="dot" style="background:${s.color};"></span>
+                <span class="dot" style="background:${s.dot};"></span>
                 <span class="legend-name">${s.label}</span>
               </div>
               <div class="legend-right tabular-nums">
@@ -2104,8 +2304,13 @@ html
         }).join('');
       }
 
-      // --- Render Top-Up History ---
-      function renderTopupHistory(data, totals) {
+      // =====================================================================
+      // RENDER TOP-UPS CARD
+      // =====================================================================
+      function renderTopupHistory(data, totals, unlocked) {
+        headerTopupBtn.classList.toggle('locked', !unlocked);
+        headerTopupIcon.innerHTML = unlocked ? '' : LOCK_SVG;
+
         if (totals.totalTopup > 0) {
           topupTotalPill.textContent = `+${formatINR(totals.totalTopup)}`;
           topupTotalPill.classList.remove('hidden');
@@ -2113,31 +2318,38 @@ html
           topupTotalPill.classList.add('hidden');
         }
 
-        const sorted = [...(data.topups || [])].sort((a, b) => (Number(a.day) || 1) - (Number(b.day) || 1));
+        const sorted = [...data.topups].sort((a, b) => a.day - b.day);
         if (!sorted.length) {
-          topupHistoryBody.innerHTML = '<div class="topup-empty">No mid-month top-ups yet</div>';
+          topupHistoryBody.innerHTML = `<div class="topup-empty">${unlocked ? 'No mid-month top-ups recorded yet.' : 'Set your monthly budget first to record mid-month top-ups.'}</div>`;
           return;
         }
 
-        topupHistoryBody.innerHTML = `<div class="topup-list">${sorted.map(t => {
-          const dayNum = Number(t.day) || 1;
-          const dName = DAY_NAMES[new Date(currentYear, currentMonth, dayNum).getDay()];
+        const listEl = document.createElement('div');
+        listEl.className = 'topup-list';
+        sorted.forEach(t => {
+          const dName = DAY_NAMES[new Date(currentYear, currentMonth, t.day).getDay()];
           const isOnline = t.type === 'online';
-          return `
-            <button type="button" class="topup-row" data-edit-topup-id="${escapeHtml(t.id)}">
-              <div class="topup-row-left">
-                <span class="date-tag tabular-nums">${dayNum} ${dName}</span>
-                <span class="dot" style="background:${isOnline ? 'var(--cyan)' : 'var(--amber)'};"></span>
-                <span>${isOnline ? 'Online' : 'Offline'}</span>
-                ${t.note ? `<span class="topup-note">· (${escapeHtml(t.note)})</span>` : ''}
-              </div>
-              <span class="topup-amt tabular-nums">+${formatINR(t.amount)}</span>
-            </button>
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'topup-row';
+          btn.setAttribute('data-edit-topup-id', t.id);
+          btn.innerHTML = `
+            <div class="topup-row-left">
+              <span class="date-tag tabular-nums">${t.day} ${dName}</span>
+              <span class="dot" style="background:${isOnline ? 'var(--sky)' : 'var(--amber)'};"></span>
+              <span>${isOnline ? 'Online' : 'Offline'}</span>
+              ${t.note ? `<span class="topup-note">· ${escapeHtml(t.note)}</span>` : ''}
+            </div>
+            <span class="topup-amt tabular-nums">+${formatINR(t.amount)}</span>
           `;
-        }).join('')}</div>`;
+          listEl.appendChild(btn);
+        });
+        topupHistoryBody.replaceChildren(listEl);
       }
 
-      // --- Main Render ---
+      // =====================================================================
+      // MAIN RENDER (DOCUMENTFRAGMENT FOR 60FPS DAILY LOG)
+      // =====================================================================
       function renderAll() {
         const data = getMonthData();
         const totals = calculateTotals(data);
@@ -2148,6 +2360,7 @@ html
 
         // 1. Header
         monthYearLabel.textContent = `${MONTH_NAMES[currentMonth]} ${currentYear}`;
+        headerSubtitle.textContent = isCurrentMonth ? 'Current Month · Tap any day' : 'Tap any day card to log';
         todayPillBtn.classList.toggle('hidden', isCurrentMonth);
 
         // 2. Pie Chart
@@ -2166,7 +2379,7 @@ html
         }
         const onPct = totals.onlineBudget > 0 ? Math.min(100, (totals.onlineSpent / totals.onlineBudget) * 100) : (totals.onlineSpent > 0 ? 100 : 0);
         onlineProgressFill.style.width = `${onPct}%`;
-        onlineProgressFill.style.background = totals.onlineLeft < 0 ? 'var(--rose)' : 'var(--cyan)';
+        onlineProgressFill.style.background = totals.onlineLeft < 0 ? 'var(--rose-deep)' : 'var(--sky)';
 
         offlineLeftVal.textContent = formatINR(totals.offlineLeft);
         offlineLeftVal.className = `wallet-remaining tabular-nums ${totals.offlineLeft < 0 ? 'negative' : ''}`;
@@ -2180,26 +2393,28 @@ html
         }
         const offPct = totals.offlineBudget > 0 ? Math.min(100, (totals.offlineSpent / totals.offlineBudget) * 100) : (totals.offlineSpent > 0 ? 100 : 0);
         offlineProgressFill.style.width = `${offPct}%`;
-        offlineProgressFill.style.background = totals.offlineLeft < 0 ? 'var(--rose)' : 'var(--amber)';
+        offlineProgressFill.style.background = totals.offlineLeft < 0 ? 'var(--rose-deep)' : 'var(--amber)';
 
         // Gated Top-Up Button
         addTopupActionBtn.classList.toggle('locked', !unlocked);
         summaryTopupIcon.innerHTML = unlocked ? '' : LOCK_SVG;
 
-        // 4. Combined Totals Bar
+        // 4. Bottom Summary Bar
+        totalBudgetVal.textContent = formatINR(totals.totalBudget);
+        totalSpentVal.textContent = formatINR(totals.totalSpent);
         totalLeftVal.textContent = formatINR(totals.totalLeft);
         totalLeftVal.className = `total-val ${totals.totalLeft < 0 ? 'negative' : 'healthy'}`;
-        totalSpentVal.textContent = formatINR(totals.totalSpent);
-        totalBudgetVal.textContent = formatINR(totals.totalBudget);
-        dailyAvgVal.textContent = formatINR(Math.round(totals.dailyAvg));
+        const overallPct = totals.totalBudget > 0 ? Math.min(100, (totals.totalSpent / totals.totalBudget) * 100) : (totals.totalSpent > 0 ? 100 : 0);
+        overallProgressFill.style.width = `${overallPct}%`;
+        overallProgressFill.style.background = totals.totalLeft < 0 ? 'var(--rose-deep)' : (overallPct > 85 ? 'var(--amber)' : 'var(--emerald)');
 
-        // 5. Top-Up History
-        renderTopupHistory(data, totals);
+        // 5. Top-Ups Card
+        renderTopupHistory(data, totals, unlocked);
 
-        // 6. Build Daily Rows + Count Traffic-Light Tiers
+        // 6. Build Daily Log Cards with DocumentFragment
         const topupsByDay = {};
-        (data.topups || []).forEach(t => {
-          const k = String(Number(t.day) || 1);
+        data.topups.forEach(t => {
+          const k = String(t.day);
           if (!topupsByDay[k]) topupsByDay[k] = [];
           topupsByDay[k].push(t);
         });
@@ -2207,243 +2422,159 @@ html
         let runningAll = totals.baseTotalBudget;
         let runningOnline = totals.baseOnlineBudget;
         let runningOffline = totals.baseOfflineBudget;
-        let lowCount = 0, midCount = 0, highCount = 0;
+        let loggedCount = 0, lowCount = 0, midCount = 0, highCount = 0;
 
-        const rowsHtml = [];
+        const frag = document.createDocumentFragment();
+        let renderedCount = 0;
+
         for (let d = 1; d <= daysInMonth; d++) {
-          const dateObj = new Date(currentYear, currentMonth, d);
-          const dayName = DAY_NAMES[dateObj.getDay()];
+          const dayKey = String(d);
+          const dayName = DAY_NAMES[new Date(currentYear, currentMonth, d).getDay()].toUpperCase();
           const isToday = isCurrentMonth && d === todayDate;
-          const isWeekend = dateObj.getDay() === 0 || dateObj.getDay() === 6;
 
-          const entries = data.entries[String(d)] || [];
-          const dayTopups = topupsByDay[String(d)] || [];
-
-          let dayOnlineSpend = 0, dayOfflineSpend = 0;
-          entries.forEach(e => {
-            const amt = Number(e.amount) || 0;
-            if (e.type === 'online') dayOnlineSpend += amt;
-            else dayOfflineSpend += amt;
-          });
+          const dayRec = data.days[dayKey] || { online: 0, offline: 0, note: '' };
+          const dayOnlineSpend = safeNum(dayRec.online);
+          const dayOfflineSpend = safeNum(dayRec.offline);
           const dayTotalSpend = dayOnlineSpend + dayOfflineSpend;
+          const dayNote = dayRec.note || '';
 
+          const dayTopups = topupsByDay[dayKey] || [];
           let dayOnlineTopup = 0, dayOfflineTopup = 0;
           dayTopups.forEach(t => {
-            const amt = Number(t.amount) || 0;
-            if (t.type === 'online') dayOnlineTopup += amt;
-            else dayOfflineTopup += amt;
+            if (t.type === 'online') dayOnlineTopup += t.amount;
+            else dayOfflineTopup += t.amount;
           });
+          const dayTotalTopup = dayOnlineTopup + dayOfflineTopup;
 
-          runningAll = runningAll + dayOnlineTopup + dayOfflineTopup - dayTotalSpend;
+          runningAll = runningAll + dayTotalTopup - dayTotalSpend;
           runningOnline = runningOnline + dayOnlineTopup - dayOnlineSpend;
           runningOffline = runningOffline + dayOfflineTopup - dayOfflineSpend;
 
           const tier = getSpendTier(dayTotalSpend);
+          const hasActivity = dayTotalSpend > 0 || dayTotalTopup > 0;
+          if (hasActivity) loggedCount++;
           if (tier === 'low') lowCount++;
           else if (tier === 'mid') midCount++;
           else if (tier === 'high') highCount++;
 
-          if (spendFilter !== 'all' && tier !== spendFilter) continue;
-
-          const itemsHtml = [];
-          dayTopups.forEach(t => {
-            const note = t.note ? ` <span style="opacity:0.8; font-weight:500;">(${escapeHtml(t.note)})</span>` : '';
-            itemsHtml.push(`
-              <div class="inline-topup tabular-nums">
-                <span class="dot" style="background:${t.type === 'online' ? 'var(--cyan)' : 'var(--amber)'};"></span>
-                +${formatINR(t.amount)}${note}
-              </div>
-            `);
-          });
-
-          entries.forEach(e => {
-            const amt = formatINR(e.amount, false);
-            const note = e.note ? `<span class="spend-note">(${escapeHtml(e.note)})</span>` : '';
-            itemsHtml.push(`
-              <div class="spend-line tabular-nums">
-                <span class="spend-dot ${e.type === 'online' ? 'online' : 'offline'}"></span>
-                <span>${amt}${note}</span>
-              </div>
-            `);
-          });
-
-          if (dayTotalSpend > 0) {
-            itemsHtml.push(`<span class="tier-badge ${tier} tabular-nums">${formatINR(dayTotalSpend)}</span>`);
-          }
-
-          const hasActivity = balanceMode === 'all'
-            ? (entries.length > 0 || dayTopups.length > 0)
-            : (balanceMode === 'online' ? (dayOnlineSpend > 0 || dayOnlineTopup > 0) : (dayOfflineSpend > 0 || dayOfflineTopup > 0));
+          if (spendFilter === 'logged' && !hasActivity) continue;
+          if ((spendFilter === 'low' || spendFilter === 'mid' || spendFilter === 'high') && tier !== spendFilter) continue;
 
           const activeLeft = balanceMode === 'all' ? runningAll : (balanceMode === 'online' ? runningOnline : runningOffline);
-          const leftDisplay = hasActivity ? formatINR(activeLeft, false) : '';
-          const leftClass = `col-left cell-left tabular-nums ${activeLeft < 0 ? 'negative' : ''}`;
+          const isNeg = activeLeft < 0;
+          const leftCaption = balanceMode === 'all' ? 'Left' : (balanceMode === 'online' ? 'UPI Left' : 'Cash Left');
 
-          const rowClasses = [
+          const topParts = [];
+          if (isToday) topParts.push('<span class="today-tag">TODAY</span>');
+          if (dayTotalSpend > 0) topParts.push(`<span class="spend-pill ${tier} tabular-nums">${formatINR(dayTotalSpend)}</span>`);
+          if (dayTotalTopup > 0) topParts.push(`<span class="topup-inline-pill tabular-nums">+${formatINR(dayTotalTopup)}</span>`);
+          if (!hasActivity) topParts.push('<span class="quiet-dash">—</span>');
+
+          let microHtml = '';
+          if (dayOnlineSpend > 0 || dayOfflineSpend > 0) {
+            const chips = [];
+            if (dayOnlineSpend > 0) chips.push(`<span class="micro-chip tabular-nums"><span class="micro-dot online"></span>UPI ${formatINR(dayOnlineSpend)}</span>`);
+            if (dayOfflineSpend > 0) chips.push(`<span class="micro-chip tabular-nums"><span class="micro-dot offline"></span>Cash ${formatINR(dayOfflineSpend)}</span>`);
+            microHtml = `<div class="wallet-micro-row">${chips.join('')}</div>`;
+          }
+
+          const noteHtml = dayNote ? `<div class="note-preview">${escapeHtml(dayNote)}</div>` : '';
+
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = [
+            'day-card',
+            !hasActivity ? 'is-quiet' : '',
             isToday ? 'is-today' : '',
             tier !== 'none' ? `tier-${tier}` : ''
           ].filter(Boolean).join(' ');
-
-          rowsHtml.push(`
-            <tr data-day="${d}" class="${rowClasses}">
-              <td class="col-date"><span class="date-num tabular-nums">${d}</span></td>
-              <td class="col-day cell-day ${isWeekend ? 'weekend' : ''}">${dayName}</td>
-              <td class="col-spend">${itemsHtml.length ? `<div class="spend-stack">${itemsHtml.join('')}</div>` : ''}</td>
-              <td class="${leftClass}">${leftDisplay}</td>
-            </tr>
-          `);
+          card.setAttribute('data-day', dayKey);
+          card.innerHTML = `
+            <div class="cal-badge">
+              <span class="cal-date tabular-nums">${d}</span>
+              <span class="cal-day">${dayName}</span>
+            </div>
+            <div class="day-center">
+              <div class="day-top-line">${topParts.join('')}</div>
+              ${microHtml}
+              ${noteHtml}
+            </div>
+            <div class="day-right">
+              <span class="balance-val tabular-nums ${isNeg ? 'negative' : ''}">${formatINR(activeLeft)}</span>
+              <span class="balance-caption ${isNeg ? 'negative' : ''}">${leftCaption}</span>
+            </div>
+          `;
+          frag.appendChild(card);
+          renderedCount++;
         }
 
-        // Render Filter Bar with Live Counts
+        if (renderedCount === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-filter-card';
+          empty.textContent = 'No days match this filter yet.';
+          frag.appendChild(empty);
+        }
+        dayCardsContainer.replaceChildren(frag);
+
+        // Render Filter Bar
         const lowLim = appData.settings.lowLimit;
         const highLim = appData.settings.highLimit;
         spendFilterBar.innerHTML = `
           <button type="button" class="filter-chip ${spendFilter === 'all' ? 'active' : ''}" data-filter="all">All</button>
+          <button type="button" class="filter-chip tabular-nums ${spendFilter === 'logged' ? 'active' : ''}" data-filter="logged">Logged (${loggedCount})</button>
           <button type="button" class="filter-chip tabular-nums ${spendFilter === 'low' ? 'active' : ''}" data-filter="low">🟢 ≤₹${lowLim} (${lowCount})</button>
           <button type="button" class="filter-chip tabular-nums ${spendFilter === 'mid' ? 'active' : ''}" data-filter="mid">🟡 ₹${lowLim + 1}–${highLim} (${midCount})</button>
           <button type="button" class="filter-chip tabular-nums ${spendFilter === 'high' ? 'active' : ''}" data-filter="high">🔴 &gt;₹${highLim} (${highCount})</button>
         `;
-
-        leftColHeader.textContent = balanceMode === 'all' ? 'Left ₹' : (balanceMode === 'online' ? 'Online ₹' : 'Offline ₹');
-        expenseTableBody.innerHTML = rowsHtml.length
-          ? rowsHtml.join('')
-          : '<tr class="empty-filter-row"><td colspan="4">No days match this spend filter.</td></tr>';
       }
 
-      // --- Day Detail Modal ---
-      function openDayModal(day) {
+      // =====================================================================
+      // MODAL 1: DAILY SPEND MODAL
+      // =====================================================================
+      function updateSpendPreview() {
+        const on = safeNum(spendOnlineInput.value);
+        const off = safeNum(spendOfflineInput.value);
+        const total = on + off;
+        const tier = getSpendTier(total);
+        if (total <= 0) {
+          spendPreviewPill.className = 'tabular-nums';
+          spendPreviewPill.style.color = 'var(--text-muted)';
+          spendPreviewPill.textContent = '₹0';
+        } else {
+          const label = tier === 'low' ? 'Low' : (tier === 'mid' ? 'Moderate' : 'High');
+          spendPreviewPill.style.color = '';
+          spendPreviewPill.className = `spend-pill ${tier} tabular-nums`;
+          spendPreviewPill.textContent = `${formatINR(total)} · ${label}`;
+        }
+      }
+
+      function loadDayIntoSpendModal(day) {
+        activeSpendDay = day;
+        const dName = DAY_NAMES[new Date(currentYear, currentMonth, day).getDay()];
+        spendModalTitle.textContent = `${day} ${SHORT_MONTHS[currentMonth]} · ${dName}`;
+        spendModalSub.textContent = `${MONTH_NAMES[currentMonth]} ${currentYear}`;
+        const rec = getMonthData().days[String(day)] || { online: 0, offline: 0, note: '' };
+        spendOnlineInput.value = rec.online > 0 ? rec.online : '';
+        spendOfflineInput.value = rec.offline > 0 ? rec.offline : '';
+        spendNoteInput.value = rec.note || '';
+        updateSpendPreview();
+      }
+
+      function openSpendModal(day) {
         const daysInMonth = getDaysInMonth(currentYear, currentMonth);
-        activeDate = Math.min(Math.max(1, day), daysInMonth);
-        populateDateSelect(dayDateSelect, activeDate);
-        resetDayForm('spend');
-        renderDayModalEntries();
-        dayModalBackdrop.classList.remove('hidden');
-        updateBodyScrollLock();
-        setTimeout(() => dayAmountInput.focus(), 140);
+        const safeDay = Math.min(Math.max(1, day), daysInMonth);
+        populateDateSelect(spendDateSelect, safeDay);
+        loadDayIntoSpendModal(safeDay);
+        spendModalBackdrop.classList.remove('hidden');
       }
 
-      function closeDayModal() {
-        dayModalBackdrop.classList.add('hidden');
-        resetDayForm('spend');
-        updateBodyScrollLock();
+      function closeSpendModal() {
+        spendModalBackdrop.classList.add('hidden');
       }
 
-      function setDayEntryType(type) {
-        if (dayFormKind === 'topup' && !hasWalletBaseBudget(type)) {
-          showToast(`Set a ${type === 'online' ? 'Online (UPI)' : 'Offline (Cash)'} base budget first`);
-          return;
-        }
-        dayEntryType = type;
-        const lockOnline = dayFormKind === 'topup' && !hasWalletBaseBudget('online');
-        const lockOffline = dayFormKind === 'topup' && !hasWalletBaseBudget('offline');
-        dayTypeOnlineBtn.className = `mode-btn ${type === 'online' ? 'active-online' : ''} ${lockOnline ? 'locked' : ''}`;
-        dayTypeOfflineBtn.className = `mode-btn ${type === 'offline' ? 'active-offline' : ''} ${lockOffline ? 'locked' : ''}`;
-      }
-
-      function setDayFormKind(kind) {
-        const unlocked = hasBaseBudget();
-        if (kind === 'topup' && !unlocked) {
-          handleLockedTopupTap();
-          return;
-        }
-        dayFormKind = kind;
-        dayTabSpendBtn.className = `mode-btn ${kind === 'spend' ? 'active-neutral' : ''}`;
-        dayTabTopupBtn.className = `mode-btn ${kind === 'topup' ? 'active-emerald' : ''} ${!unlocked ? 'locked' : ''}`;
-        dayTabTopupIcon.innerHTML = unlocked ? '' : LOCK_SVG;
-
-        if (kind === 'topup' && !hasWalletBaseBudget(dayEntryType)) {
-          dayEntryType = getDefaultTopupWallet();
-        }
-        setDayEntryType(dayEntryType);
-
-        if (kind === 'spend') {
-          dayFormModeLabel.textContent = editingDayItemId ? 'Editing Spend' : 'New Spend';
-          dayNoteInput.placeholder = 'Note (e.g. ML, Food)';
-          daySubmitBtn.textContent = editingDayItemId ? 'Update Spend' : 'Add Spend';
-          daySubmitBtn.className = 'primary-btn';
-        } else {
-          dayFormModeLabel.textContent = editingDayItemId ? 'Editing Top-Up' : 'New Mid-Month Top-Up';
-          dayNoteInput.placeholder = 'Note (e.g. Extra funds)';
-          daySubmitBtn.textContent = editingDayItemId ? 'Update Top-Up' : '+ Add Top-Up';
-          daySubmitBtn.className = 'primary-btn emerald';
-        }
-      }
-
-      function resetDayForm(kind = 'spend') {
-        editingDayItemId = null;
-        dayAmountInput.value = '';
-        dayNoteInput.value = '';
-        cancelEditDayBtn.style.display = 'none';
-        setDayEntryType('online');
-        setDayFormKind(kind);
-      }
-
-      function renderDayModalEntries() {
-        const dName = DAY_NAMES[new Date(currentYear, currentMonth, activeDate).getDay()];
-        dayModalTitle.textContent = `${activeDate} ${SHORT_MONTHS[currentMonth]} · ${dName}`;
-        dayDateSelect.value = activeDate;
-
-        const data = getMonthData();
-        const spends = data.entries[String(activeDate)] || [];
-        const topups = (data.topups || []).filter(t => Number(t.day) === activeDate);
-        const dayTotal = spends.reduce((s, e) => s + (Number(e.amount) || 0), 0);
-        const tier = getSpendTier(dayTotal);
-
-        if (dayTotal <= 0) {
-          dayStatusBadge.innerHTML = '<span style="font-size:11.5px; color:var(--text-muted);">No spend logged</span>';
-        } else {
-          const label = tier === 'low' ? 'Low Spend' : (tier === 'mid' ? 'Moderate Spend' : 'High Spend');
-          dayStatusBadge.innerHTML = `<span class="tier-badge ${tier} tabular-nums">${label} · ${formatINR(dayTotal)}</span>`;
-        }
-
-        if (!spends.length && !topups.length) {
-          dayEntriesContainer.innerHTML = '<div class="empty-day">No spends or top-ups for this date yet.</div>';
-          return;
-        }
-
-        const rows = [];
-        topups.forEach(t => {
-          const isOnline = t.type === 'online';
-          rows.push(`
-            <div class="entry-row is-topup">
-              <div class="entry-info">
-                <span class="mode-pill ${isOnline ? 'online' : 'offline'}">${isOnline ? 'UPI' : 'Cash'}</span>
-                <div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                  <span class="entry-amt emerald tabular-nums">+${formatINR(t.amount)}</span>
-                  <span class="entry-note">${t.note ? `(${escapeHtml(t.note)})` : '(Top-Up)'}</span>
-                </div>
-              </div>
-              <div class="entry-actions">
-                <button type="button" class="icon-btn" data-edit-kind="topup" data-item-id="${escapeHtml(t.id)}" aria-label="Edit">✎</button>
-                <button type="button" class="icon-btn" data-del-kind="topup" data-item-id="${escapeHtml(t.id)}" aria-label="Delete" style="color:var(--rose);">✕</button>
-              </div>
-            </div>
-          `);
-        });
-
-        spends.forEach(e => {
-          const isOnline = e.type === 'online';
-          rows.push(`
-            <div class="entry-row">
-              <div class="entry-info">
-                <span class="mode-pill ${isOnline ? 'online' : 'offline'}">${isOnline ? 'UPI' : 'Cash'}</span>
-                <div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                  <span class="entry-amt tabular-nums">${formatINR(e.amount)}</span>
-                  ${e.note ? `<span class="entry-note">(${escapeHtml(e.note)})</span>` : ''}
-                </div>
-              </div>
-              <div class="entry-actions">
-                <button type="button" class="icon-btn" data-edit-kind="spend" data-item-id="${escapeHtml(e.id)}" aria-label="Edit">✎</button>
-                <button type="button" class="icon-btn" data-del-kind="spend" data-item-id="${escapeHtml(e.id)}" aria-label="Delete" style="color:var(--rose);">✕</button>
-              </div>
-            </div>
-          `);
-        });
-
-        dayEntriesContainer.innerHTML = rows.join('');
-      }
-
-      // --- Budget Modal ---
+      // =====================================================================
+      // MODAL 2: SET MONTHLY BUDGET
+      // =====================================================================
       function openBudgetModal(focusType = null) {
         const data = getMonthData();
         budgetModalMonthLabel.textContent = `${MONTH_NAMES[currentMonth]} ${currentYear}`;
@@ -2452,22 +2583,20 @@ html
         onlineBudgetInput.value = data.onlineBudget || '';
         offlineBudgetInput.value = data.offlineBudget || '';
         budgetModalBackdrop.classList.remove('hidden');
-        updateBodyScrollLock();
-        setTimeout(() => {
-          if (focusType === 'online') onlineBudgetInput.focus();
-          else if (focusType === 'offline') offlineBudgetInput.focus();
-        }, 140);
+        if (focusType === 'online') setTimeout(() => onlineBudgetInput.focus(), 120);
+        else if (focusType === 'offline') setTimeout(() => offlineBudgetInput.focus(), 120);
       }
 
       function closeBudgetModal() {
         budgetModalBackdrop.classList.add('hidden');
-        updateBodyScrollLock();
       }
 
-      // --- Top-Up Modal ---
+      // =====================================================================
+      // MODAL 3: ADD / EDIT TOP-UP
+      // =====================================================================
       function setTopupModalType(type) {
         if (!hasWalletBaseBudget(type)) {
-          showToast(`Set a ${type === 'online' ? 'Online (UPI)' : 'Offline (Cash)'} base budget first`);
+          showToast(`Set an ${type === 'online' ? 'Online (UPI)' : 'Offline (Cash)'} base budget first`);
           return;
         }
         topupType = type;
@@ -2490,21 +2619,21 @@ html
 
         editingTopupId = editId;
         if (editId) {
-          const existing = (data.topups || []).find(t => t.id === editId);
+          const existing = data.topups.find(t => t.id === editId);
           if (!existing) return;
           topupModalTitle.textContent = 'Edit Top-Up';
           topupModalSub.textContent = `${MONTH_NAMES[currentMonth]} ${currentYear}`;
-          populateDateSelect(topupDateSelect, Number(existing.day) || 1);
-          setTopupModalType(existing.type === 'offline' ? 'offline' : 'online');
+          populateDateSelect(topupDateSelect, existing.day);
+          setTopupModalType(existing.type);
           topupAmountInput.value = existing.amount;
           topupNoteInput.value = existing.note || '';
           topupSubmitWrap.innerHTML = `
             <div class="btn-row-2">
-              <button type="button" id="deleteTopupInModalBtn" class="btn-danger">Delete</button>
+              <button type="button" id="deleteTopupBtn" class="btn-danger">Delete</button>
               <button type="submit" class="primary-btn emerald">Update Top-Up</button>
             </div>
           `;
-          document.getElementById('deleteTopupInModalBtn').addEventListener('click', () => {
+          document.getElementById('deleteTopupBtn').addEventListener('click', () => {
             data.topups = data.topups.filter(t => t.id !== editingTopupId);
             saveAppData();
             renderAll();
@@ -2520,61 +2649,59 @@ html
           topupNoteInput.value = '';
           topupSubmitWrap.innerHTML = '<button type="submit" class="primary-btn emerald">+ Add Top-Up</button>';
         }
-
         topupModalBackdrop.classList.remove('hidden');
-        updateBodyScrollLock();
-        setTimeout(() => topupAmountInput.focus(), 140);
       }
 
       function closeTopupModal() {
         topupModalBackdrop.classList.add('hidden');
         editingTopupId = null;
-        updateBodyScrollLock();
       }
 
-      // --- Limits Modal ---
+      // =====================================================================
+      // MODAL 4 & 5: COLOR LIMITS & CONFIRM
+      // =====================================================================
       function openLimitsModal() {
         lowLimitInput.value = appData.settings.lowLimit;
         highLimitInput.value = appData.settings.highLimit;
         limitsModalBackdrop.classList.remove('hidden');
-        updateBodyScrollLock();
       }
 
       function closeLimitsModal() {
         limitsModalBackdrop.classList.add('hidden');
-        updateBodyScrollLock();
       }
 
-      // --- Confirm Modal ---
       function openConfirm(title, message, okLabel, cb) {
         confirmTitle.textContent = title;
         confirmMessage.textContent = message;
         confirmOkBtn.textContent = okLabel;
         pendingConfirmCallback = cb;
         confirmModalBackdrop.classList.remove('hidden');
-        updateBodyScrollLock();
       }
 
       function closeConfirm() {
         confirmModalBackdrop.classList.add('hidden');
         pendingConfirmCallback = null;
-        updateBodyScrollLock();
       }
 
-      // --- Export Helper ---
       function downloadFile(content, filename, mime) {
-        const blob = new Blob([content], { type: mime });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+        try {
+          const blob = new Blob([content], { type: mime });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        } catch (e) {
+          showToast('Export failed');
+        }
       }
 
-      // --- Event Listeners ---
+      // =====================================================================
+      // EVENT LISTENERS (SINGLE DELEGATION ON LISTS)
+      // =====================================================================
       prevMonthBtn.addEventListener('click', () => {
         currentMonth--;
         if (currentMonth < 0) { currentMonth = 11; currentYear--; }
@@ -2599,16 +2726,18 @@ html
         renderAll();
       });
 
-      // Overflow Menu
+      // Menu
       menuBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         menuDropdown.classList.toggle('hidden');
       });
       document.addEventListener('click', () => menuDropdown.classList.add('hidden'));
 
+      colorLimitsBtn.addEventListener('click', openLimitsModal);
+
       exportJsonBtn.addEventListener('click', () => {
         downloadFile(JSON.stringify(appData, null, 2), `my-budget-backup-${getMonthKey(currentYear, currentMonth)}.json`, 'application/json');
-        showToast('Backup exported');
+        showToast('JSON backup exported');
       });
 
       importJsonBtn.addEventListener('click', () => importFileInput.click());
@@ -2618,22 +2747,13 @@ html
         const reader = new FileReader();
         reader.onload = (ev) => {
           try {
-            const parsed = JSON.parse(ev.target.result);
-            if (!parsed || typeof parsed !== 'object') throw new Error();
-            if (parsed.months && typeof parsed.months === 'object') {
-              Object.keys(parsed.months).forEach(k => { parsed.months[k] = normalizeMonth(parsed.months[k]); });
-              const low = Math.max(1, Number(parsed.settings && parsed.settings.lowLimit) || 25);
-              const high = Math.max(low + 1, Number(parsed.settings && parsed.settings.highLimit) || 60);
-              appData = { months: parsed.months, settings: { lowLimit: low, highLimit: high } };
-            } else {
-              const months = {};
-              Object.keys(parsed).forEach(k => { months[k] = normalizeMonth(parsed[k]); });
-              appData.months = months;
-            }
+            const state = parseStateObject(JSON.parse(ev.target.result));
+            if (!state) throw new Error();
+            appData = state;
             saveAppData();
             renderAll();
             showToast('Backup imported');
-          } catch {
+          } catch (err) {
             showToast('Invalid JSON file');
           }
           importFileInput.value = '';
@@ -2651,44 +2771,39 @@ html
           `Month,${MONTH_NAMES[currentMonth]} ${currentYear}`,
           `Base Online,${totals.baseOnlineBudget},Base Offline,${totals.baseOfflineBudget},Top-Ups,${totals.totalTopup},Total Budget,${totals.totalBudget}`,
           '',
-          'Date,Day,Top-Ups,Spends,Left'
+          'Date,Day,Online Spend,Offline Spend,Top-Ups,Note,Left'
         ];
 
         for (let d = 1; d <= daysInMonth; d++) {
           const dayName = DAY_NAMES[new Date(currentYear, currentMonth, d).getDay()];
-          const entries = data.entries[String(d)] || [];
-          const dayTopups = (data.topups || []).filter(t => Number(t.day) === d);
-          const tSum = dayTopups.reduce((s, t) => s + (Number(t.amount) || 0), 0);
-          const sSum = entries.reduce((s, e) => s + (Number(e.amount) || 0), 0);
-          runningLeft = runningLeft + tSum - sSum;
-          const tStr = dayTopups.map(t => `+${t.amount}${t.note ? `(${t.note})` : ''}`).join(' + ');
-          const sStr = entries.map(e => `${e.amount}${e.note ? `(${e.note})` : ''}`).join(' + ');
-          const hasAct = entries.length > 0 || dayTopups.length > 0;
-          lines.push(`${d},${dayName},"${tStr}","${sStr}",${hasAct ? runningLeft : ''}`);
+          const rec = data.days[String(d)] || { online: 0, offline: 0, note: '' };
+          const dayTopups = data.topups.filter(t => t.day === d);
+          const tSum = dayTopups.reduce((s, t) => s + t.amount, 0);
+          runningLeft = runningLeft + tSum - (rec.online + rec.offline);
+          const safeNote = (rec.note || '').replace(/"/g, '""');
+          lines.push(`${d},${dayName},${rec.online},${rec.offline},${tSum},"${safeNote}",${runningLeft}`);
         }
         downloadFile(lines.join('\n'), `my-budget-${getMonthKey(currentYear, currentMonth)}.csv`, 'text/csv');
         showToast('CSV exported');
       });
 
-      colorLimitsBtn.addEventListener('click', openLimitsModal);
-
       clearMonthBtn.addEventListener('click', () => {
         openConfirm(
-          `Reset ${MONTH_NAMES[currentMonth]} ${currentYear}?`,
+          `Clear ${MONTH_NAMES[currentMonth]} ${currentYear}?`,
           'This removes all budgets, top-ups, and spends for this month only.',
-          'Reset',
+          'Clear',
           () => {
             delete appData.months[getMonthKey(currentYear, currentMonth)];
             saveAppData();
             activeSliceId = null;
             spendFilter = 'all';
             renderAll();
-            showToast('Month reset');
+            showToast('Month cleared');
           }
         );
       });
 
-      // Summary & Pie Chart
+      // Summary & Chart
       toggleSummaryBtn.addEventListener('click', () => {
         summaryCollapsed = !summaryCollapsed;
         summaryCard.classList.toggle('collapsed', summaryCollapsed);
@@ -2725,28 +2840,25 @@ html
         if (el) toggleSlice(el.getAttribute('data-slice-id'));
       });
 
-      // Wallet & Action Buttons
+      // Wallets & Actions
       editOnlineCardBtn.addEventListener('click', () => openBudgetModal('online'));
       editOfflineCardBtn.addEventListener('click', () => openBudgetModal('offline'));
       setBudgetActionBtn.addEventListener('click', () => openBudgetModal('online'));
       addTopupActionBtn.addEventListener('click', () => openTopupModal(null));
+      headerTopupBtn.addEventListener('click', () => openTopupModal(null));
 
-      // Top-Up History Click
+      // Top-Ups Card
+      toggleTopupCardBtn.addEventListener('click', () => {
+        topupCardCollapsed = !topupCardCollapsed;
+        topupCard.classList.toggle('collapsed', topupCardCollapsed);
+        toggleTopupCardBtn.setAttribute('aria-expanded', String(!topupCardCollapsed));
+      });
       topupHistoryBody.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-edit-topup-id]');
         if (btn) openTopupModal(btn.getAttribute('data-edit-topup-id'));
       });
 
-      // Spend Intensity Filter Bar
-      spendFilterBar.addEventListener('click', (e) => {
-        const chip = e.target.closest('[data-filter]');
-        if (!chip) return;
-        const next = chip.getAttribute('data-filter');
-        spendFilter = (spendFilter === next && next !== 'all') ? 'all' : next;
-        renderAll();
-      });
-
-      // Balance Column Toggle
+      // Daily Log Controls & Delegation
       balanceButtons.forEach(btn => {
         btn.addEventListener('click', () => {
           balanceMode = btn.getAttribute('data-mode');
@@ -2755,122 +2867,58 @@ html
         });
       });
 
-      // Daily Table Row Click & FAB
-      expenseTableBody.addEventListener('click', (e) => {
-        const row = e.target.closest('tr[data-day]');
-        if (row) openDayModal(parseInt(row.getAttribute('data-day'), 10));
+      spendFilterBar.addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-filter]');
+        if (!chip) return;
+        const next = chip.getAttribute('data-filter');
+        spendFilter = (spendFilter === next && next !== 'all') ? 'all' : next;
+        renderAll();
+      });
+
+      dayCardsContainer.addEventListener('click', (e) => {
+        const card = e.target.closest('.day-card[data-day]');
+        if (card) openSpendModal(parseInt(card.getAttribute('data-day'), 10));
       });
 
       quickAddBtn.addEventListener('click', () => {
         const isCur = (currentYear === today.getFullYear() && currentMonth === today.getMonth());
-        openDayModal(isCur ? today.getDate() : 1);
+        openSpendModal(isCur ? today.getDate() : 1);
       });
 
-      // Day Modal Events
-      closeDayModalBtn.addEventListener('click', closeDayModal);
-      dayModalBackdrop.addEventListener('click', (e) => { if (e.target === dayModalBackdrop) closeDayModal(); });
-      dayDateSelect.addEventListener('change', (e) => {
-        activeDate = parseInt(e.target.value, 10);
-        resetDayForm('spend');
-        renderDayModalEntries();
-      });
-      dayTabSpendBtn.addEventListener('click', () => {
-        editingDayItemId = null;
-        cancelEditDayBtn.style.display = 'none';
-        setDayFormKind('spend');
-      });
-      dayTabTopupBtn.addEventListener('click', () => {
-        if (!hasBaseBudget()) { handleLockedTopupTap(); return; }
-        editingDayItemId = null;
-        cancelEditDayBtn.style.display = 'none';
-        setDayFormKind('topup');
-      });
-      dayTypeOnlineBtn.addEventListener('click', () => setDayEntryType('online'));
-      dayTypeOfflineBtn.addEventListener('click', () => setDayEntryType('offline'));
-      cancelEditDayBtn.addEventListener('click', () => resetDayForm(dayFormKind));
+      // Spend Modal Events
+      closeSpendModalBtn.addEventListener('click', closeSpendModal);
+      spendModalBackdrop.addEventListener('click', (e) => { if (e.target === spendModalBackdrop) closeSpendModal(); });
+      spendDateSelect.addEventListener('change', (e) => loadDayIntoSpendModal(parseInt(e.target.value, 10) || 1));
+      spendOnlineInput.addEventListener('input', updateSpendPreview);
+      spendOfflineInput.addEventListener('input', updateSpendPreview);
 
-      dayEntriesContainer.addEventListener('click', (e) => {
-        const editBtn = e.target.closest('[data-edit-kind]');
-        const delBtn = e.target.closest('[data-del-kind]');
+      clearDaySpendBtn.addEventListener('click', () => {
         const data = getMonthData();
-        const dayKey = String(activeDate);
-
-        if (editBtn) {
-          const kind = editBtn.getAttribute('data-edit-kind');
-          const id = editBtn.getAttribute('data-item-id');
-          if (kind === 'spend') {
-            const item = (data.entries[dayKey] || []).find(x => x.id === id);
-            if (!item) return;
-            editingDayItemId = id;
-            setDayFormKind('spend');
-            setDayEntryType(item.type);
-            dayAmountInput.value = item.amount;
-            dayNoteInput.value = item.note || '';
-            cancelEditDayBtn.style.display = 'inline';
-            dayAmountInput.focus();
-          } else {
-            const item = (data.topups || []).find(x => x.id === id);
-            if (!item) return;
-            editingDayItemId = id;
-            setDayFormKind('topup');
-            setDayEntryType(item.type);
-            dayAmountInput.value = item.amount;
-            dayNoteInput.value = item.note || '';
-            cancelEditDayBtn.style.display = 'inline';
-            dayAmountInput.focus();
-          }
-        } else if (delBtn) {
-          const kind = delBtn.getAttribute('data-del-kind');
-          const id = delBtn.getAttribute('data-item-id');
-          if (kind === 'spend') {
-            data.entries[dayKey] = (data.entries[dayKey] || []).filter(x => x.id !== id);
-            if (!data.entries[dayKey].length) delete data.entries[dayKey];
-            showToast('Spend deleted');
-          } else {
-            data.topups = (data.topups || []).filter(x => x.id !== id);
-            showToast('Top-up deleted');
-          }
-          if (editingDayItemId === id) resetDayForm(dayFormKind);
-          saveAppData();
-          renderAll();
-          renderDayModalEntries();
-        }
-      });
-
-      dayEntryForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const amount = parseFloat(dayAmountInput.value);
-        if (isNaN(amount) || amount <= 0) { showToast('Enter a valid amount'); return; }
-        const note = dayNoteInput.value.trim();
-        const data = getMonthData();
-        const dayKey = String(activeDate);
-
-        if (dayFormKind === 'spend') {
-          if (!data.entries[dayKey]) data.entries[dayKey] = [];
-          if (editingDayItemId) {
-            const idx = data.entries[dayKey].findIndex(x => x.id === editingDayItemId);
-            if (idx !== -1) data.entries[dayKey][idx] = { id: editingDayItemId, type: dayEntryType, amount, note };
-            showToast('Spend updated');
-          } else {
-            data.entries[dayKey].push({ id: `sp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, type: dayEntryType, amount, note });
-            showToast('Spend saved');
-          }
-        } else {
-          if (!hasBaseBudget(data)) { handleLockedTopupTap(); return; }
-          if (editingDayItemId) {
-            const idx = data.topups.findIndex(x => x.id === editingDayItemId);
-            if (idx !== -1) data.topups[idx] = { id: editingDayItemId, day: activeDate, type: dayEntryType, amount, note };
-            showToast('Top-up updated');
-          } else {
-            data.topups.push({ id: `tu-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, day: activeDate, type: dayEntryType, amount, note });
-            showToast('Top-up added');
-          }
-        }
-
+        delete data.days[String(activeSpendDay)];
         saveAppData();
-        resetDayForm(dayFormKind);
         renderAll();
-        renderDayModalEntries();
+        closeSpendModal();
+        showToast('Day cleared');
+      });
+
+      spendForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const on = safeNum(spendOnlineInput.value);
+        const off = safeNum(spendOfflineInput.value);
+        const note = spendNoteInput.value.trim();
+        const data = getMonthData();
+        const key = String(activeSpendDay);
+
+        if (on > 0 || off > 0 || note) {
+          data.days[key] = { online: on, offline: off, note };
+          showToast('Spend saved');
+        } else {
+          delete data.days[key];
+          showToast('Day cleared');
+        }
+        saveAppData();
+        renderAll();
+        closeSpendModal();
       });
 
       // Budget Modal Events
@@ -2879,10 +2927,8 @@ html
       budgetForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const data = getMonthData();
-        const onVal = parseFloat(onlineBudgetInput.value);
-        const offVal = parseFloat(offlineBudgetInput.value);
-        data.onlineBudget = isNaN(onVal) ? 0 : Math.max(0, onVal);
-        data.offlineBudget = isNaN(offVal) ? 0 : Math.max(0, offVal);
+        data.onlineBudget = safeNum(onlineBudgetInput.value);
+        data.offlineBudget = safeNum(offlineBudgetInput.value);
         saveAppData();
         renderAll();
         closeBudgetModal();
@@ -2898,8 +2944,8 @@ html
         e.preventDefault();
         const data = getMonthData();
         if (!hasBaseBudget(data)) { handleLockedTopupTap(); closeTopupModal(); return; }
-        const amount = parseFloat(topupAmountInput.value);
-        if (isNaN(amount) || amount <= 0) { showToast('Enter a valid amount'); return; }
+        const amount = safeNum(topupAmountInput.value);
+        if (amount <= 0) { showToast('Enter a valid amount'); return; }
         const day = parseInt(topupDateSelect.value, 10) || 1;
         const note = topupNoteInput.value.trim();
 
@@ -2924,7 +2970,7 @@ html
         const low = parseInt(lowLimitInput.value, 10);
         const high = parseInt(highLimitInput.value, 10);
         if (isNaN(low) || isNaN(high) || low < 1 || high <= low) {
-          showToast('Red limit must be higher than Green limit');
+          showToast('Amber max must be higher than Green max');
           return;
         }
         appData.settings.lowLimit = low;
