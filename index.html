@@ -1,0 +1,2951 @@
+html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#06070a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>My Budget — OLED Tracker</title>
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS & NATIVE SCROLLING BASE (ZERO EXTERNAL DEPENDENCIES)
+       ===================================================================== */
+    :root {
+      --bg-canvas: #06070a;
+      --bg-card: #11131a;
+      --bg-elevated: #171b24;
+      --bg-hover: #1e2330;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.15);
+
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --cyan: #38bdf8;
+      --amber: #fbbf24;
+      --amber-mod: #f59e0b;
+      --emerald: #10b981;
+      --rose: #f43f5e;
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --radius-full: 9999px;
+      --ease: 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      background: var(--bg-canvas);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      line-height: 1.4;
+      padding-bottom: 110px;
+      overflow-x: clip;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    /* =====================================================================
+       LAYOUT SHELL
+       ===================================================================== */
+    .app-shell {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      background: var(--bg-canvas);
+      position: relative;
+    }
+
+    /* =====================================================================
+       1. TOP HEADER & MONTH SWITCHER
+       ===================================================================== */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(6, 7, 10, 0.9);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 10px 14px 10px;
+    }
+
+    .header-row-1 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--cyan), var(--emerald));
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #f8fafc 20%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .header-row-2 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .month-nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      transition: background var(--ease), color var(--ease), transform var(--ease);
+    }
+    .icon-btn:hover { background: var(--bg-elevated); color: var(--text-primary); }
+    .icon-btn:active { transform: scale(0.93); }
+
+    .month-label {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      padding: 0 6px;
+      color: var(--text-primary);
+    }
+
+    .today-pill {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      transition: background var(--ease);
+    }
+    .today-pill:hover { background: rgba(56, 189, 248, 0.2); }
+    .today-pill.hidden { display: none; }
+
+    /* Overflow Menu */
+    .menu-wrapper { position: relative; }
+    .menu-dropdown {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      width: 220px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 6px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.78);
+      z-index: 45;
+    }
+    .menu-dropdown.hidden {
+      display: none;
+      pointer-events: none;
+    }
+    .menu-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+      text-align: left;
+      transition: background var(--ease);
+    }
+    .menu-item:hover { background: rgba(255, 255, 255, 0.06); }
+    .menu-item.danger { color: var(--rose); }
+    .menu-divider {
+      height: 1px;
+      background: var(--border-subtle);
+      margin: 4px 6px;
+    }
+
+    /* =====================================================================
+       2. MONTHLY SUMMARY CARD & INTERACTIVE SVG PIE CHART
+       ===================================================================== */
+    .section-pad {
+      padding: 12px 14px 0;
+    }
+
+    .summary-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .summary-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .segmented-pill {
+      display: inline-flex;
+      background: #08090d;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-full);
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: var(--radius-full);
+      color: var(--text-secondary);
+      transition: all var(--ease);
+    }
+    .seg-btn.active {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+
+    .collapse-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      padding: 5px 10px;
+      border-radius: var(--radius-full);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-subtle);
+    }
+    .collapse-btn svg { transition: transform 220ms ease; }
+    .summary-card.collapsed .collapse-btn svg { transform: rotate(180deg); }
+    .summary-card.collapsed .summary-collapsible { display: none; }
+    .summary-card.collapsed .summary-header { margin-bottom: 8px; }
+
+    /* Chart + Legend */
+    .chart-layout {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 350px) {
+      .chart-layout { flex-direction: column; }
+    }
+
+    .pie-container {
+      position: relative;
+      width: 140px;
+      height: 140px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pie-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+    .pie-slice {
+      cursor: pointer;
+      transform-origin: 70px 70px;
+      transition: transform 180ms ease, opacity 180ms ease, filter 180ms ease;
+    }
+    .pie-slice:hover, .pie-slice.active {
+      transform: scale(1.045);
+      filter: brightness(1.12);
+    }
+    .pie-slice.dimmed { opacity: 0.38; }
+
+    .pie-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      text-align: center;
+      padding: 18px;
+    }
+    .pie-center-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .pie-center-value {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-top: 2px;
+    }
+    .pie-center-sub {
+      font-size: 10px;
+      color: var(--text-secondary);
+      margin-top: 1px;
+    }
+
+    .pie-legend {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 7px 9px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all var(--ease);
+    }
+    .legend-item:hover, .legend-item.active {
+      background: var(--bg-elevated);
+      border-color: var(--border-strong);
+    }
+    .legend-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .legend-name {
+      font-size: 12px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .legend-right {
+      flex-shrink: 0;
+      text-align: right;
+    }
+    .legend-amt {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .legend-pct {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-left: 3px;
+    }
+
+    /* Dual Wallet Cards */
+    .wallet-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .wallet-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      text-align: left;
+      width: 100%;
+      transition: border-color var(--ease), background var(--ease), transform var(--ease);
+    }
+    .wallet-card:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+    .wallet-card:active { transform: scale(0.985); }
+
+    .wallet-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .wallet-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+    .wallet-badge.online { color: var(--cyan); }
+    .wallet-badge.offline { color: var(--amber); }
+
+    .wallet-remaining {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+    .wallet-remaining.negative { color: var(--rose); }
+
+    .wallet-meta {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .wallet-meta strong { color: var(--text-secondary); font-weight: 600; }
+
+    .wallet-sub {
+      font-size: 9.5px;
+      color: var(--emerald);
+      font-weight: 600;
+    }
+    .wallet-sub.hidden { display: none; }
+
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+      margin-top: 2px;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: var(--radius-full);
+      transition: width 280ms ease;
+    }
+
+    /* Action Buttons Row */
+    .summary-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border-strong);
+      transition: all var(--ease);
+    }
+    .action-btn:active { transform: scale(0.97); }
+    .action-btn-budget {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+    .action-btn-budget.pulse {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.3);
+    }
+    .action-btn-topup {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--emerald);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+    .action-btn-topup.locked {
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-muted);
+      border-color: var(--border-subtle);
+      opacity: 0.72;
+    }
+
+    /* Combined Totals Bar */
+    .totals-box {
+      background: #08090d;
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 10px 8px;
+    }
+    .totals-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+    .total-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 0 2px;
+    }
+    .total-cell:not(:last-child) {
+      border-right: 1px solid var(--border-subtle);
+    }
+    .total-label {
+      font-size: 9.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+    }
+    .total-val {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-top: 2px;
+    }
+    .total-val.healthy { color: var(--emerald); }
+    .total-val.negative { color: var(--rose); }
+
+    /* =====================================================================
+       3. DATED TOP-UP HISTORY CARD
+       ===================================================================== */
+    .topup-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+    }
+    .topup-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .topup-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .topup-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .topup-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--emerald);
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      padding: 1.5px 7px;
+      border-radius: var(--radius-full);
+    }
+    .topup-pill.hidden { display: none; }
+
+    .topup-empty {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+    .topup-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .topup-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      text-align: left;
+      transition: background var(--ease), border-color var(--ease);
+    }
+    .topup-row:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+    .topup-row-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .date-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.07);
+      padding: 2px 6px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+    .topup-note {
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .topup-amt {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--emerald);
+      flex-shrink: 0;
+    }
+
+    /* =====================================================================
+       4. SPEND INTENSITY FILTER BAR & DAILY LOG TABLE
+       ===================================================================== */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .filter-bar::-webkit-scrollbar { display: none; }
+
+    .filter-chip {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: var(--radius-full);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      transition: all var(--ease);
+    }
+    .filter-chip.active {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+    .filter-chip.active[data-filter="low"] {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: var(--emerald);
+    }
+    .filter-chip.active[data-filter="mid"] {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: var(--amber);
+    }
+    .filter-chip.active[data-filter="high"] {
+      background: rgba(244, 63, 94, 0.16);
+      border-color: rgba(244, 63, 94, 0.45);
+      color: var(--rose);
+    }
+
+    .table-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      padding: 0 2px;
+    }
+    .table-heading {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+    .balance-toggle {
+      display: inline-flex;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-full);
+      padding: 2px;
+      gap: 2px;
+    }
+    .bal-btn {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: var(--radius-full);
+      color: var(--text-muted);
+      transition: all var(--ease);
+    }
+    .bal-btn.active {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+    .bal-btn.active[data-mode="online"] { color: var(--cyan); }
+    .bal-btn.active[data-mode="offline"] { color: var(--amber); }
+
+    .notes-table-wrap {
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #090b10;
+    }
+
+    .notes-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    .notes-table th,
+    .notes-table td {
+      border-bottom: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
+      vertical-align: top;
+    }
+    .notes-table th:last-child,
+    .notes-table td:last-child { border-right: none; }
+    .notes-table tbody tr:last-child td { border-bottom: none; }
+
+    .notes-table thead th {
+      background: var(--bg-card);
+      padding: 9px 7px;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    .col-date { width: 13%; text-align: center; }
+    .col-day { width: 15%; text-align: center; }
+    .col-spend { width: 47%; text-align: left; }
+    .col-left { width: 25%; text-align: right; }
+
+    .notes-table tbody tr {
+      cursor: pointer;
+      transition: background var(--ease);
+    }
+    .notes-table tbody tr:hover {
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .notes-table tbody td {
+      padding: 10px 7px;
+      font-size: 12.5px;
+    }
+
+    /* Traffic-Light Daily Consumption Row Tints */
+    .notes-table tbody tr.tier-low {
+      background: rgba(16, 185, 129, 0.065);
+      box-shadow: inset 3px 0 0 var(--emerald);
+    }
+    .notes-table tbody tr.tier-mid {
+      background: rgba(245, 158, 11, 0.075);
+      box-shadow: inset 3px 0 0 var(--amber-mod);
+    }
+    .notes-table tbody tr.tier-high {
+      background: rgba(244, 63, 94, 0.09);
+      box-shadow: inset 3px 0 0 var(--rose);
+    }
+
+    /* Today's Date Badge */
+    .date-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .is-today .date-num {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--cyan);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.55), 0 0 10px rgba(56, 189, 248, 0.28);
+    }
+    .is-today .cell-day { color: var(--cyan); font-weight: 600; }
+
+    .cell-day {
+      color: var(--text-muted);
+      font-size: 11.5px;
+      padding-top: 12px !important;
+    }
+    .cell-day.weekend { color: var(--text-secondary); }
+
+    .spend-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .spend-line {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 5px;
+      font-size: 12.5px;
+      line-height: 1.3;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+    .spend-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      transform: translateY(-1px);
+    }
+    .spend-dot.online { background: var(--cyan); }
+    .spend-dot.offline { background: var(--amber); }
+    .spend-note { color: var(--text-secondary); font-size: 11px; }
+
+    .tier-badge {
+      display: inline-flex;
+      align-items: center;
+      width: fit-content;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1.5px 7px;
+      border-radius: var(--radius-full);
+      margin-top: 2px;
+    }
+    .tier-badge.low {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--emerald);
+      border: 1px solid rgba(16, 185, 129, 0.32);
+    }
+    .tier-badge.mid {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--amber);
+      border: 1px solid rgba(245, 158, 11, 0.32);
+    }
+    .tier-badge.high {
+      background: rgba(244, 63, 94, 0.16);
+      color: var(--rose);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+    }
+
+    .inline-topup {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      width: fit-content;
+      padding: 2px 7px;
+      border-radius: var(--radius-full);
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: var(--emerald);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .cell-left {
+      font-weight: 700;
+      color: var(--text-primary);
+      padding-top: 12px !important;
+    }
+    .cell-left.negative { color: var(--rose); }
+
+    .empty-filter-row td {
+      text-align: center;
+      padding: 24px 12px !important;
+      color: var(--text-muted);
+      font-size: 12.5px;
+    }
+
+    /* =====================================================================
+       5. FLOATING + ADD SPEND BUTTON
+       ===================================================================== */
+    .fab-wrap {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 520px;
+      padding: 0 16px;
+      display: flex;
+      justify-content: flex-end;
+      pointer-events: none;
+      z-index: 35;
+    }
+    .fab-btn {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 13px 19px;
+      border-radius: var(--radius-full);
+      background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+      color: #06070a;
+      font-size: 13px;
+      font-weight: 800;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.2);
+      transition: transform var(--ease);
+    }
+    .fab-btn:active { transform: scale(0.95); }
+
+    /* =====================================================================
+       6. MODALS, BOTTOM SHEETS & TOAST
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-backdrop.centered {
+      align-items: center;
+      padding: 16px;
+    }
+    .modal-backdrop.hidden {
+      display: none;
+      pointer-events: none;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 520px;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border-strong);
+      border-radius: 24px 24px 0 0;
+      padding: 14px 18px 24px;
+      max-height: 85dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    @media (min-width: 540px) {
+      .modal-backdrop { align-items: center; padding: 16px; }
+      .sheet {
+        border: 1px solid var(--border-strong);
+        border-radius: 22px;
+        max-width: 430px;
+      }
+    }
+
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      margin: 0 auto 12px;
+    }
+    @media (min-width: 540px) { .sheet-handle { display: none; } }
+
+    .sheet-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .sheet-title { font-size: 16px; font-weight: 800; color: var(--text-primary); }
+    .sheet-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    .date-select {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .entries-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+    .empty-day {
+      text-align: center;
+      padding: 13px;
+      font-size: 12px;
+      color: var(--text-muted);
+      border: 1px dashed var(--border-subtle);
+      border-radius: 12px;
+    }
+    .entry-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
+    .entry-row.is-topup {
+      border-color: rgba(16, 185, 129, 0.28);
+      background: rgba(16, 185, 129, 0.06);
+    }
+    .entry-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .mode-pill {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2.5px 7px;
+      border-radius: var(--radius-full);
+      flex-shrink: 0;
+    }
+    .mode-pill.online { background: rgba(56, 189, 248, 0.14); color: var(--cyan); }
+    .mode-pill.offline { background: rgba(251, 191, 36, 0.14); color: var(--amber); }
+
+    .entry-amt { font-size: 13.5px; font-weight: 700; color: var(--text-primary); }
+    .entry-amt.emerald { color: var(--emerald); }
+    .entry-note { font-size: 12px; color: var(--text-secondary); margin-left: 4px; }
+    .entry-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+
+    .form-divider {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .form-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #08090d;
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+    }
+    .mode-btn {
+      padding: 8px 8px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border: 1px solid transparent;
+    }
+    .mode-btn.active-online {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--cyan);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+    .mode-btn.active-offline {
+      background: rgba(251, 191, 36, 0.16);
+      color: var(--amber);
+      border-color: rgba(251, 191, 36, 0.35);
+    }
+    .mode-btn.active-neutral {
+      background: var(--text-primary);
+      color: #06070a;
+    }
+    .mode-btn.active-emerald {
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--emerald);
+      border-color: rgba(16, 185, 129, 0.38);
+    }
+    .mode-btn.locked {
+      opacity: 0.45;
+      color: var(--text-muted);
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 2fr 3fr;
+      gap: 8px;
+    }
+    .input-wrap { position: relative; }
+    .input-prefix {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .field-input {
+      width: 100%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 11px;
+      padding: 10px 11px;
+      font-size: 14px;
+      color: var(--text-primary);
+      outline: none;
+    }
+    .field-input.has-prefix { padding-left: 26px; }
+    .field-input::placeholder { color: var(--text-muted); }
+    .field-input:focus { border-color: var(--cyan); }
+
+    .primary-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--text-primary);
+      color: #06070a;
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+    .primary-btn.emerald { background: var(--emerald); color: #06070a; }
+    .btn-row-2 { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
+
+    .confirm-box {
+      width: 100%;
+      max-width: 320px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 20px;
+      text-align: center;
+    }
+    .confirm-title { font-size: 16px; font-weight: 800; margin-bottom: 6px; }
+    .confirm-msg { font-size: 12.5px; color: var(--text-secondary); margin-bottom: 18px; }
+    .confirm-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn-secondary {
+      padding: 10px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .btn-danger {
+      padding: 10px;
+      border-radius: 11px;
+      background: var(--rose);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 70;
+      max-width: calc(100vw - 28px);
+      text-align: center;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 9px 16px;
+      border-radius: var(--radius-full);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.72);
+    }
+    .toast.hidden { display: none; pointer-events: none; }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+
+    <!-- 1. TOP HEADER & MONTH SWITCHER -->
+    <header class="top-header">
+      <div class="header-row-1">
+        <div class="brand-wrap">
+          <span class="brand-dot"></span>
+          <span class="brand-title">My Budget</span>
+        </div>
+
+        <div class="menu-wrapper">
+          <button id="menuBtn" class="icon-btn" aria-label="Menu">
+            <svg width="19" height="19" fill="currentColor" viewBox="0 0 24 24">
+              <circle cx="12" cy="5" r="1.9" />
+              <circle cx="12" cy="12" r="1.9" />
+              <circle cx="12" cy="19" r="1.9" />
+            </svg>
+          </button>
+
+          <div id="menuDropdown" class="menu-dropdown hidden">
+            <button id="exportJsonBtn" class="menu-item">Export JSON Backup</button>
+            <button id="importJsonBtn" class="menu-item">Import JSON Backup</button>
+            <button id="exportCsvBtn" class="menu-item">Export CSV</button>
+            <button id="colorLimitsBtn" class="menu-item">Spend Color Limits</button>
+            <div class="menu-divider"></div>
+            <button id="clearMonthBtn" class="menu-item danger">Reset Current Month</button>
+          </div>
+          <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
+        </div>
+      </div>
+
+      <div class="header-row-2">
+        <div class="month-nav">
+          <button id="prevMonthBtn" class="icon-btn" aria-label="Previous Month">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+          <span id="monthYearLabel" class="month-label">December 2026</span>
+          <button id="nextMonthBtn" class="icon-btn" aria-label="Next Month">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+
+        <button id="todayPillBtn" class="today-pill hidden">Today</button>
+      </div>
+    </header>
+
+    <!-- 2. MONTHLY SUMMARY CARD -->
+    <section class="section-pad">
+      <div id="summaryCard" class="summary-card">
+        <div class="summary-header">
+          <div class="segmented-pill" role="tablist">
+            <button id="chartModeOverview" class="seg-btn active" role="tab">Overview</button>
+            <button id="chartModeSplit" class="seg-btn" role="tab">Spend Split</button>
+          </div>
+
+          <button id="toggleSummaryBtn" class="collapse-btn" aria-expanded="true">
+            <span id="toggleSummaryLabel">Hide</span>
+            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="summary-collapsible">
+          <!-- Interactive SVG Donut Chart + Legend -->
+          <div class="chart-layout">
+            <div class="pie-container">
+              <svg id="pieSvg" class="pie-svg" viewBox="0 0 140 140" aria-label="Monthly Budget Chart"></svg>
+              <div class="pie-center">
+                <div id="pieCenterLabel" class="pie-center-label">Spent</div>
+                <div id="pieCenterValue" class="pie-center-value tabular-nums">0%</div>
+                <div id="pieCenterSub" class="pie-center-sub tabular-nums">₹0 budget</div>
+              </div>
+            </div>
+            <div id="pieLegend" class="pie-legend"></div>
+          </div>
+
+          <!-- Dual Wallet Cards -->
+          <div class="wallet-grid">
+            <button id="editOnlineCardBtn" class="wallet-card">
+              <div class="wallet-top">
+                <span class="wallet-badge online">
+                  <span class="dot" style="background: var(--cyan);"></span>
+                  Online (UPI)
+                </span>
+              </div>
+              <div id="onlineLeftVal" class="wallet-remaining tabular-nums">₹0</div>
+              <div class="wallet-meta tabular-nums">
+                <span>Spent <strong id="onlineSpentVal">₹0</strong></span>
+                <span>/ <strong id="onlineBudgetVal">₹0</strong></span>
+              </div>
+              <div id="onlineTopupSub" class="wallet-sub tabular-nums hidden">Base ₹0 + ₹0</div>
+              <div class="progress-track">
+                <div id="onlineProgressFill" class="progress-fill" style="width: 0%; background: var(--cyan);"></div>
+              </div>
+            </button>
+
+            <button id="editOfflineCardBtn" class="wallet-card">
+              <div class="wallet-top">
+                <span class="wallet-badge offline">
+                  <span class="dot" style="background: var(--amber);"></span>
+                  Offline (Cash)
+                </span>
+              </div>
+              <div id="offlineLeftVal" class="wallet-remaining tabular-nums">₹0</div>
+              <div class="wallet-meta tabular-nums">
+                <span>Spent <strong id="offlineSpentVal">₹0</strong></span>
+                <span>/ <strong id="offlineBudgetVal">₹0</strong></span>
+              </div>
+              <div id="offlineTopupSub" class="wallet-sub tabular-nums hidden">Base ₹0 + ₹0</div>
+              <div class="progress-track">
+                <div id="offlineProgressFill" class="progress-fill" style="width: 0%; background: var(--amber);"></div>
+              </div>
+            </button>
+          </div>
+
+          <!-- Action Buttons: Set Budget & Gated + Add Top-Up -->
+          <div class="summary-actions">
+            <button id="setBudgetActionBtn" class="action-btn action-btn-budget">Set Budget</button>
+            <button id="addTopupActionBtn" class="action-btn action-btn-topup locked">
+              <span id="summaryTopupIcon"></span>
+              + Add Top-Up
+            </button>
+          </div>
+        </div>
+
+        <!-- Combined Totals Bar (Always visible) -->
+        <div class="totals-box">
+          <div class="totals-grid tabular-nums">
+            <div class="total-cell">
+              <span class="total-label">Left</span>
+              <span id="totalLeftVal" class="total-val healthy">₹0</span>
+            </div>
+            <div class="total-cell">
+              <span class="total-label">Spent</span>
+              <span id="totalSpentVal" class="total-val">₹0</span>
+            </div>
+            <div class="total-cell">
+              <span class="total-label">Budget</span>
+              <span id="totalBudgetVal" class="total-val">₹0</span>
+            </div>
+            <div class="total-cell">
+              <span class="total-label">Daily Avg</span>
+              <span id="dailyAvgVal" class="total-val">₹0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. DATED TOP-UP HISTORY SECTION -->
+    <section class="section-pad">
+      <div class="topup-card">
+        <div class="topup-header">
+          <div class="topup-title-wrap">
+            <span class="topup-title">Top-Ups (Extra Funds)</span>
+            <span id="topupTotalPill" class="topup-pill tabular-nums hidden">+₹0</span>
+          </div>
+        </div>
+        <div id="topupHistoryBody"></div>
+      </div>
+    </section>
+
+    <!-- 4. SPEND INTENSITY FILTER BAR & DAILY LOG TABLE -->
+    <main class="section-pad">
+      <div id="spendFilterBar" class="filter-bar"></div>
+
+      <div class="table-toolbar">
+        <span class="table-heading">Daily Log</span>
+        <div class="balance-toggle" role="group">
+          <button class="bal-btn active" data-mode="all">All Left</button>
+          <button class="bal-btn" data-mode="online">Online</button>
+          <button class="bal-btn" data-mode="offline">Offline</button>
+        </div>
+      </div>
+
+      <div class="notes-table-wrap">
+        <table class="notes-table">
+          <thead>
+            <tr>
+              <th class="col-date">Date</th>
+              <th class="col-day">Day</th>
+              <th class="col-spend">Spend</th>
+              <th id="leftColHeader" class="col-left">Left ₹</th>
+            </tr>
+          </thead>
+          <tbody id="expenseTableBody"></tbody>
+        </table>
+      </div>
+    </main>
+
+    <!-- 5. FLOATING + ADD SPEND BUTTON -->
+    <div class="fab-wrap">
+      <button id="quickAddBtn" class="fab-btn">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+        Add Spend
+      </button>
+    </div>
+
+  </div>
+
+  <!-- MODAL 1: DAY DETAIL (SPENDS + TOP-UPS) -->
+  <div id="dayModalBackdrop" class="modal-backdrop hidden">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div>
+          <h2 id="dayModalTitle" class="sheet-title">15 Dec · Tue</h2>
+          <div id="dayStatusBadge" style="margin-top:4px;"></div>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <select id="dayDateSelect" class="date-select" aria-label="Select Date"></select>
+          <button id="closeDayModalBtn" class="icon-btn" aria-label="Close">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="dayEntriesContainer" class="entries-list"></div>
+
+      <div class="form-divider">
+        <div class="mode-switch">
+          <button type="button" id="dayTabSpendBtn" class="mode-btn active-neutral">Add Spend</button>
+          <button type="button" id="dayTabTopupBtn" class="mode-btn">
+            <span id="dayTabTopupIcon"></span>
+            + Add Top-Up
+          </button>
+        </div>
+
+        <form id="dayEntryForm" style="display:flex; flex-direction:column; gap:11px;">
+          <div class="form-label-row">
+            <span id="dayFormModeLabel">New Spend</span>
+            <button type="button" id="cancelEditDayBtn" style="display:none; color: var(--rose); font-size:11px; font-weight:700;">Cancel Edit</button>
+          </div>
+
+          <div class="mode-switch">
+            <button type="button" id="dayTypeOnlineBtn" class="mode-btn active-online">
+              <span class="dot" style="background: var(--cyan);"></span>
+              Online (UPI)
+            </button>
+            <button type="button" id="dayTypeOfflineBtn" class="mode-btn">
+              <span class="dot" style="background: var(--amber);"></span>
+              Offline (Cash)
+            </button>
+          </div>
+
+          <div class="input-row">
+            <div class="input-wrap">
+              <span class="input-prefix">₹</span>
+              <input type="number" id="dayAmountInput" class="field-input has-prefix tabular-nums" inputmode="decimal" step="any" min="0" required placeholder="Amount" />
+            </div>
+            <div class="input-wrap">
+              <input type="text" id="dayNoteInput" class="field-input" maxlength="28" placeholder="Note (e.g. ML, Food)" />
+            </div>
+          </div>
+
+          <button type="submit" id="daySubmitBtn" class="primary-btn">Add Spend</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: SET BASE MONTHLY BUDGET -->
+  <div id="budgetModalBackdrop" class="modal-backdrop hidden">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div>
+          <h2 class="sheet-title">Set Monthly Budget</h2>
+          <p id="budgetModalMonthLabel" class="sheet-sub">December 2026</p>
+        </div>
+        <button id="closeBudgetModalBtn" class="icon-btn" aria-label="Close">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="budgetForm" style="display:flex; flex-direction:column; gap:13px;">
+        <div>
+          <div class="form-label-row" style="margin-bottom:6px;">
+            <span style="color: var(--cyan);">Online (UPI) Base Budget</span>
+            <span id="currentOnlineBudgetHint" class="tabular-nums">Current: ₹0</span>
+          </div>
+          <div class="input-wrap">
+            <span class="input-prefix">₹</span>
+            <input type="number" id="onlineBudgetInput" class="field-input has-prefix tabular-nums" inputmode="decimal" step="any" min="0" placeholder="0" />
+          </div>
+        </div>
+
+        <div>
+          <div class="form-label-row" style="margin-bottom:6px;">
+            <span style="color: var(--amber);">Offline (Cash) Base Budget</span>
+            <span id="currentOfflineBudgetHint" class="tabular-nums">Current: ₹0</span>
+          </div>
+          <div class="input-wrap">
+            <span class="input-prefix">₹</span>
+            <input type="number" id="offlineBudgetInput" class="field-input has-prefix tabular-nums" inputmode="decimal" step="any" min="0" placeholder="0" />
+          </div>
+        </div>
+
+        <button type="submit" class="primary-btn">Save Monthly Budget</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: ADD / EDIT MID-MONTH TOP-UP -->
+  <div id="topupModalBackdrop" class="modal-backdrop hidden">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div>
+          <h2 id="topupModalTitle" class="sheet-title">Add Mid-Month Top-Up</h2>
+          <p id="topupModalSub" class="sheet-sub">Extra funds added this month</p>
+        </div>
+        <button id="closeTopupModalBtn" class="icon-btn" aria-label="Close">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="topupForm" style="display:flex; flex-direction:column; gap:12px;">
+        <div>
+          <div class="form-label-row" style="margin-bottom:6px;"><span>Date Added</span></div>
+          <select id="topupDateSelect" class="field-input" aria-label="Top-Up Date"></select>
+        </div>
+
+        <div>
+          <div class="form-label-row" style="margin-bottom:6px;"><span>Wallet</span></div>
+          <div class="mode-switch">
+            <button type="button" id="topupTypeOnlineBtn" class="mode-btn active-online">
+              <span class="dot" style="background: var(--cyan);"></span>
+              <span id="topupOnlineLabel">Online (UPI)</span>
+            </button>
+            <button type="button" id="topupTypeOfflineBtn" class="mode-btn">
+              <span class="dot" style="background: var(--amber);"></span>
+              <span id="topupOfflineLabel">Offline (Cash)</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="input-row">
+          <div class="input-wrap">
+            <span class="input-prefix">₹</span>
+            <input type="number" id="topupAmountInput" class="field-input has-prefix tabular-nums" inputmode="decimal" step="any" min="0" required placeholder="Amount" />
+          </div>
+          <div class="input-wrap">
+            <input type="text" id="topupNoteInput" class="field-input" maxlength="28" placeholder="Note (e.g. Extra)" />
+          </div>
+        </div>
+
+        <div id="topupSubmitWrap">
+          <button type="submit" class="primary-btn emerald">+ Add Top-Up</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 4: SPEND COLOR LIMITS -->
+  <div id="limitsModalBackdrop" class="modal-backdrop hidden">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div>
+          <h2 class="sheet-title">Daily Spend Color Limits</h2>
+          <p class="sheet-sub">Customize Green, Amber &amp; Red thresholds</p>
+        </div>
+        <button id="closeLimitsModalBtn" class="icon-btn" aria-label="Close">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="limitsForm" style="display:flex; flex-direction:column; gap:13px;">
+        <div>
+          <div class="form-label-row" style="margin-bottom:6px;">
+            <span style="color: var(--emerald);">Green (Low Spend) up to ₹</span>
+          </div>
+          <div class="input-wrap">
+            <span class="input-prefix">₹</span>
+            <input type="number" id="lowLimitInput" class="field-input has-prefix tabular-nums" inputmode="numeric" min="1" required />
+          </div>
+        </div>
+
+        <div>
+          <div class="form-label-row" style="margin-bottom:6px;">
+            <span style="color: var(--rose);">Red (High Spend) above ₹</span>
+          </div>
+          <div class="input-wrap">
+            <span class="input-prefix">₹</span>
+            <input type="number" id="highLimitInput" class="field-input has-prefix tabular-nums" inputmode="numeric" min="2" required />
+          </div>
+        </div>
+
+        <button type="submit" class="primary-btn">Save Color Limits</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 5: CUSTOM CONFIRMATION -->
+  <div id="confirmModalBackdrop" class="modal-backdrop centered hidden">
+    <div class="confirm-box">
+      <div id="confirmTitle" class="confirm-title">Reset Month?</div>
+      <div id="confirmMessage" class="confirm-msg">This clears all budgets, top-ups, and spends for this month.</div>
+      <div class="confirm-actions">
+        <button id="confirmCancelBtn" class="btn-secondary">Cancel</button>
+        <button id="confirmOkBtn" class="btn-danger">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast hidden">Saved</div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // --- Constants ---
+      const STORAGE_KEY = 'oled_budget_tracker_v3';
+      const LEGACY_KEY = 'oled_monthly_budget_tracker_v1';
+      const MONTH_NAMES = [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'
+      ];
+      const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const LOCK_SVG = '<svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>';
+
+      // --- State ---
+      const today = new Date();
+      let currentYear = today.getFullYear();
+      let currentMonth = today.getMonth();
+      let appData = loadAppData(); // { months: { 'YYYY-MM': {...} }, settings: { lowLimit: 25, highLimit: 60 } }
+
+      let chartMode = 'overview';     // 'overview' | 'split'
+      let activeSliceId = null;
+      let balanceMode = 'all';        // 'all' | 'online' | 'offline'
+      let spendFilter = 'all';        // 'all' | 'low' | 'mid' | 'high'
+      let summaryCollapsed = false;
+
+      // Day Modal State
+      let activeDate = null;
+      let dayFormKind = 'spend';      // 'spend' | 'topup'
+      let dayEntryType = 'online';    // 'online' | 'offline'
+      let editingDayItemId = null;
+
+      // Top-Up Modal State
+      let topupType = 'online';
+      let editingTopupId = null;
+
+      // Confirm & Toast
+      let pendingConfirmCallback = null;
+      let toastTimer = null;
+
+      // --- DOM Refs ---
+      const monthYearLabel = document.getElementById('monthYearLabel');
+      const prevMonthBtn = document.getElementById('prevMonthBtn');
+      const nextMonthBtn = document.getElementById('nextMonthBtn');
+      const todayPillBtn = document.getElementById('todayPillBtn');
+
+      const menuBtn = document.getElementById('menuBtn');
+      const menuDropdown = document.getElementById('menuDropdown');
+      const exportJsonBtn = document.getElementById('exportJsonBtn');
+      const importJsonBtn = document.getElementById('importJsonBtn');
+      const importFileInput = document.getElementById('importFileInput');
+      const exportCsvBtn = document.getElementById('exportCsvBtn');
+      const colorLimitsBtn = document.getElementById('colorLimitsBtn');
+      const clearMonthBtn = document.getElementById('clearMonthBtn');
+
+      const summaryCard = document.getElementById('summaryCard');
+      const toggleSummaryBtn = document.getElementById('toggleSummaryBtn');
+      const toggleSummaryLabel = document.getElementById('toggleSummaryLabel');
+      const chartModeOverview = document.getElementById('chartModeOverview');
+      const chartModeSplit = document.getElementById('chartModeSplit');
+      const pieSvg = document.getElementById('pieSvg');
+      const pieCenterLabel = document.getElementById('pieCenterLabel');
+      const pieCenterValue = document.getElementById('pieCenterValue');
+      const pieCenterSub = document.getElementById('pieCenterSub');
+      const pieLegend = document.getElementById('pieLegend');
+
+      const editOnlineCardBtn = document.getElementById('editOnlineCardBtn');
+      const editOfflineCardBtn = document.getElementById('editOfflineCardBtn');
+      const onlineLeftVal = document.getElementById('onlineLeftVal');
+      const onlineSpentVal = document.getElementById('onlineSpentVal');
+      const onlineBudgetVal = document.getElementById('onlineBudgetVal');
+      const onlineTopupSub = document.getElementById('onlineTopupSub');
+      const onlineProgressFill = document.getElementById('onlineProgressFill');
+      const offlineLeftVal = document.getElementById('offlineLeftVal');
+      const offlineSpentVal = document.getElementById('offlineSpentVal');
+      const offlineBudgetVal = document.getElementById('offlineBudgetVal');
+      const offlineTopupSub = document.getElementById('offlineTopupSub');
+      const offlineProgressFill = document.getElementById('offlineProgressFill');
+
+      const setBudgetActionBtn = document.getElementById('setBudgetActionBtn');
+      const addTopupActionBtn = document.getElementById('addTopupActionBtn');
+      const summaryTopupIcon = document.getElementById('summaryTopupIcon');
+
+      const totalLeftVal = document.getElementById('totalLeftVal');
+      const totalSpentVal = document.getElementById('totalSpentVal');
+      const totalBudgetVal = document.getElementById('totalBudgetVal');
+      const dailyAvgVal = document.getElementById('dailyAvgVal');
+
+      const topupTotalPill = document.getElementById('topupTotalPill');
+      const topupHistoryBody = document.getElementById('topupHistoryBody');
+
+      const spendFilterBar = document.getElementById('spendFilterBar');
+      const balanceButtons = document.querySelectorAll('.bal-btn');
+      const leftColHeader = document.getElementById('leftColHeader');
+      const expenseTableBody = document.getElementById('expenseTableBody');
+      const quickAddBtn = document.getElementById('quickAddBtn');
+
+      // Day Modal
+      const dayModalBackdrop = document.getElementById('dayModalBackdrop');
+      const dayModalTitle = document.getElementById('dayModalTitle');
+      const dayStatusBadge = document.getElementById('dayStatusBadge');
+      const dayDateSelect = document.getElementById('dayDateSelect');
+      const closeDayModalBtn = document.getElementById('closeDayModalBtn');
+      const dayEntriesContainer = document.getElementById('dayEntriesContainer');
+      const dayTabSpendBtn = document.getElementById('dayTabSpendBtn');
+      const dayTabTopupBtn = document.getElementById('dayTabTopupBtn');
+      const dayTabTopupIcon = document.getElementById('dayTabTopupIcon');
+      const dayEntryForm = document.getElementById('dayEntryForm');
+      const dayFormModeLabel = document.getElementById('dayFormModeLabel');
+      const cancelEditDayBtn = document.getElementById('cancelEditDayBtn');
+      const dayTypeOnlineBtn = document.getElementById('dayTypeOnlineBtn');
+      const dayTypeOfflineBtn = document.getElementById('dayTypeOfflineBtn');
+      const dayAmountInput = document.getElementById('dayAmountInput');
+      const dayNoteInput = document.getElementById('dayNoteInput');
+      const daySubmitBtn = document.getElementById('daySubmitBtn');
+
+      // Budget Modal
+      const budgetModalBackdrop = document.getElementById('budgetModalBackdrop');
+      const budgetModalMonthLabel = document.getElementById('budgetModalMonthLabel');
+      const closeBudgetModalBtn = document.getElementById('closeBudgetModalBtn');
+      const budgetForm = document.getElementById('budgetForm');
+      const onlineBudgetInput = document.getElementById('onlineBudgetInput');
+      const offlineBudgetInput = document.getElementById('offlineBudgetInput');
+      const currentOnlineBudgetHint = document.getElementById('currentOnlineBudgetHint');
+      const currentOfflineBudgetHint = document.getElementById('currentOfflineBudgetHint');
+
+      // Top-Up Modal
+      const topupModalBackdrop = document.getElementById('topupModalBackdrop');
+      const topupModalTitle = document.getElementById('topupModalTitle');
+      const topupModalSub = document.getElementById('topupModalSub');
+      const closeTopupModalBtn = document.getElementById('closeTopupModalBtn');
+      const topupForm = document.getElementById('topupForm');
+      const topupDateSelect = document.getElementById('topupDateSelect');
+      const topupTypeOnlineBtn = document.getElementById('topupTypeOnlineBtn');
+      const topupTypeOfflineBtn = document.getElementById('topupTypeOfflineBtn');
+      const topupOnlineLabel = document.getElementById('topupOnlineLabel');
+      const topupOfflineLabel = document.getElementById('topupOfflineLabel');
+      const topupAmountInput = document.getElementById('topupAmountInput');
+      const topupNoteInput = document.getElementById('topupNoteInput');
+      const topupSubmitWrap = document.getElementById('topupSubmitWrap');
+
+      // Limits Modal
+      const limitsModalBackdrop = document.getElementById('limitsModalBackdrop');
+      const closeLimitsModalBtn = document.getElementById('closeLimitsModalBtn');
+      const limitsForm = document.getElementById('limitsForm');
+      const lowLimitInput = document.getElementById('lowLimitInput');
+      const highLimitInput = document.getElementById('highLimitInput');
+
+      // Confirm & Toast
+      const confirmModalBackdrop = document.getElementById('confirmModalBackdrop');
+      const confirmTitle = document.getElementById('confirmTitle');
+      const confirmMessage = document.getElementById('confirmMessage');
+      const confirmCancelBtn = document.getElementById('confirmCancelBtn');
+      const confirmOkBtn = document.getElementById('confirmOkBtn');
+      const toastEl = document.getElementById('toast');
+
+      // --- Storage & Safe Normalization ---
+      function normalizeMonth(m) {
+        const safe = (m && typeof m === 'object') ? m : {};
+        return {
+          onlineBudget: Math.max(0, Number(safe.onlineBudget) || 0),
+          offlineBudget: Math.max(0, Number(safe.offlineBudget) || 0),
+          entries: (safe.entries && typeof safe.entries === 'object') ? safe.entries : {},
+          topups: Array.isArray(safe.topups) ? safe.topups : []
+        };
+      }
+
+      function loadAppData() {
+        const fallback = { months: {}, settings: { lowLimit: 25, highLimit: 60 } };
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              const months = (parsed.months && typeof parsed.months === 'object') ? parsed.months : {};
+              Object.keys(months).forEach(k => { months[k] = normalizeMonth(months[k]); });
+              const low = Math.max(1, Number(parsed.settings && parsed.settings.lowLimit) || 25);
+              const high = Math.max(low + 1, Number(parsed.settings && parsed.settings.highLimit) || 60);
+              return { months, settings: { lowLimit: low, highLimit: high } };
+            }
+          }
+          // Migrate legacy v1 data if present
+          const legacyRaw = localStorage.getItem(LEGACY_KEY);
+          if (legacyRaw) {
+            const legacy = JSON.parse(legacyRaw);
+            if (legacy && typeof legacy === 'object') {
+              const months = {};
+              Object.keys(legacy).forEach(k => { months[k] = normalizeMonth(legacy[k]); });
+              const migrated = { months, settings: { lowLimit: 25, highLimit: 60 } };
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+              return migrated;
+            }
+          }
+        } catch (e) {
+          // Safe fallback if localStorage is blocked or corrupted
+        }
+        return fallback;
+      }
+
+      function saveAppData() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        } catch (e) {
+          showToast('Storage unavailable');
+        }
+      }
+
+      function getMonthKey(y, m) {
+        return `${y}-${String(m + 1).padStart(2, '0')}`;
+      }
+
+      function getDaysInMonth(y, m) {
+        return new Date(y, m + 1, 0).getDate();
+      }
+
+      function getMonthData(y = currentYear, m = currentMonth) {
+        const key = getMonthKey(y, m);
+        if (!appData.months[key]) {
+          appData.months[key] = normalizeMonth({});
+        }
+        return appData.months[key];
+      }
+
+      function hasBaseBudget(data = getMonthData()) {
+        return (Number(data.onlineBudget) || 0) > 0 || (Number(data.offlineBudget) || 0) > 0;
+      }
+
+      function hasWalletBaseBudget(type, data = getMonthData()) {
+        return type === 'online'
+          ? (Number(data.onlineBudget) || 0) > 0
+          : (Number(data.offlineBudget) || 0) > 0;
+      }
+
+      function getDefaultTopupWallet(data = getMonthData()) {
+        if ((Number(data.onlineBudget) || 0) > 0) return 'online';
+        if ((Number(data.offlineBudget) || 0) > 0) return 'offline';
+        return 'online';
+      }
+
+      function getSpendTier(amount) {
+        if (amount <= 0) return 'none';
+        if (amount <= appData.settings.lowLimit) return 'low';
+        if (amount <= appData.settings.highLimit) return 'mid';
+        return 'high';
+      }
+
+      function formatINR(num, symbol = true) {
+        const isNeg = num < 0;
+        const abs = Math.abs(Number(num) || 0);
+        const str = abs.toLocaleString('en-IN', {
+          maximumFractionDigits: 2,
+          minimumFractionDigits: abs % 1 === 0 ? 0 : 2
+        });
+        return `${isNeg ? '-' : ''}${symbol ? '₹' : ''}${str}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // --- Modal Scroll Lock Helper (Always restores cleanly) ---
+      function updateBodyScrollLock() {
+        const anyOpen = [
+          dayModalBackdrop,
+          budgetModalBackdrop,
+          topupModalBackdrop,
+          limitsModalBackdrop,
+          confirmModalBackdrop
+        ].some(el => !el.classList.contains('hidden'));
+        document.body.style.overflow = anyOpen ? 'hidden' : '';
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2400);
+      }
+
+      function handleLockedTopupTap() {
+        showToast('Set a monthly budget first before adding top-ups');
+        setBudgetActionBtn.classList.add('pulse');
+        setTimeout(() => setBudgetActionBtn.classList.remove('pulse'), 1300);
+      }
+
+      function populateDateSelect(selectEl, selectedDay) {
+        const daysInMonth = getDaysInMonth(currentYear, currentMonth);
+        selectEl.innerHTML = '';
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dName = DAY_NAMES[new Date(currentYear, currentMonth, d).getDay()];
+          const opt = document.createElement('option');
+          opt.value = d;
+          opt.textContent = `${d} ${SHORT_MONTHS[currentMonth]} (${dName})`;
+          if (d === selectedDay) opt.selected = true;
+          selectEl.appendChild(opt);
+        }
+      }
+
+      // --- Calculations ---
+      function calculateTotals(data) {
+        let offlineSpent = 0;
+        let onlineSpent = 0;
+        let daysWithSpend = 0;
+
+        Object.values(data.entries || {}).forEach(list => {
+          if (Array.isArray(list) && list.length > 0) {
+            let daySum = 0;
+            list.forEach(e => {
+              const amt = Number(e.amount) || 0;
+              daySum += amt;
+              if (e.type === 'online') onlineSpent += amt;
+              else offlineSpent += amt;
+            });
+            if (daySum > 0) daysWithSpend++;
+          }
+        });
+
+        let offlineTopup = 0;
+        let onlineTopup = 0;
+        (data.topups || []).forEach(t => {
+          const amt = Number(t.amount) || 0;
+          if (t.type === 'online') onlineTopup += amt;
+          else offlineTopup += amt;
+        });
+
+        const baseOfflineBudget = Number(data.offlineBudget) || 0;
+        const baseOnlineBudget = Number(data.onlineBudget) || 0;
+        const baseTotalBudget = baseOfflineBudget + baseOnlineBudget;
+
+        const totalTopup = offlineTopup + onlineTopup;
+        const offlineBudget = baseOfflineBudget + offlineTopup;
+        const onlineBudget = baseOnlineBudget + onlineTopup;
+        const totalBudget = offlineBudget + onlineBudget;
+        const totalSpent = offlineSpent + onlineSpent;
+
+        return {
+          baseOfflineBudget, baseOnlineBudget, baseTotalBudget,
+          offlineTopup, onlineTopup, totalTopup,
+          offlineBudget, onlineBudget, totalBudget,
+          offlineSpent, onlineSpent, totalSpent,
+          offlineLeft: offlineBudget - offlineSpent,
+          onlineLeft: onlineBudget - onlineSpent,
+          totalLeft: totalBudget - totalSpent,
+          dailyAvg: daysWithSpend > 0 ? totalSpent / daysWithSpend : 0
+        };
+      }
+
+      // --- Interactive SVG Donut Chart (Handles 0, single 100% slice, and overspend cleanly) ---
+      function polarToCartesian(cx, cy, r, angleDeg) {
+        const rad = (angleDeg - 90) * Math.PI / 180;
+        return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+      }
+
+      function describeArcPath(cx, cy, rOuter, rInner, startAngle, endAngle) {
+        const sweep = Math.min(endAngle - startAngle, 359.9);
+        const end = startAngle + sweep;
+        const largeArc = sweep > 180 ? 1 : 0;
+        const p1 = polarToCartesian(cx, cy, rOuter, end);
+        const p2 = polarToCartesian(cx, cy, rOuter, startAngle);
+        const p3 = polarToCartesian(cx, cy, rInner, startAngle);
+        const p4 = polarToCartesian(cx, cy, rInner, end);
+        return `M ${p1.x} ${p1.y} A ${rOuter} ${rOuter} 0 ${largeArc} 0 ${p2.x} ${p2.y} L ${p3.x} ${p3.y} A ${rInner} ${rInner} 0 ${largeArc} 1 ${p4.x} ${p4.y} Z`;
+      }
+
+      function renderPieChart(totals) {
+        const cx = 70, cy = 70, rOuter = 62, rInner = 42;
+        let slices = [];
+
+        if (chartMode === 'overview') {
+          const remaining = Math.max(0, totals.totalLeft);
+          const over = totals.totalLeft < 0 ? Math.abs(totals.totalLeft) : 0;
+          slices = [
+            { id: 'online', label: 'Online (UPI)', value: totals.onlineSpent, color: '#38bdf8' },
+            { id: 'offline', label: 'Offline (Cash)', value: totals.offlineSpent, color: '#fbbf24' }
+          ];
+          if (over > 0) {
+            slices.push({ id: 'over', label: 'Over Budget', value: over, color: '#f43f5e' });
+          } else {
+            slices.push({ id: 'remaining', label: 'Remaining', value: remaining, color: '#10b981' });
+          }
+        } else {
+          slices = [
+            { id: 'online', label: 'Online (UPI)', value: totals.onlineSpent, color: '#38bdf8' },
+            { id: 'offline', label: 'Offline (Cash)', value: totals.offlineSpent, color: '#fbbf24' }
+          ];
+        }
+
+        const totalValue = slices.reduce((sum, s) => sum + s.value, 0);
+
+        if (totalValue <= 0) {
+          pieSvg.innerHTML = `<circle cx="${cx}" cy="${cy}" r="${(rOuter + rInner) / 2}" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="${rOuter - rInner}" />`;
+          pieCenterLabel.textContent = chartMode === 'overview' ? 'No Budget' : 'No Spends';
+          pieCenterValue.textContent = '₹0';
+          pieCenterSub.textContent = chartMode === 'overview' ? 'Set budget' : 'Log spend';
+        } else {
+          const nonZero = slices.filter(s => s.value > 0);
+          if (nonZero.length === 1) {
+            const s = nonZero[0];
+            const isActive = activeSliceId === s.id;
+            pieSvg.innerHTML = `
+              <circle cx="${cx}" cy="${cy}" r="${(rOuter + rInner) / 2}"
+                fill="none" stroke="${s.color}" stroke-width="${rOuter - rInner}"
+                data-slice-id="${s.id}" class="pie-slice ${isActive ? 'active' : ''}" />
+            `;
+          } else {
+            let currentAngle = 0;
+            pieSvg.innerHTML = nonZero.map(s => {
+              const angle = (s.value / totalValue) * 360;
+              const gap = 1.6;
+              const d = describeArcPath(cx, cy, rOuter, rInner, currentAngle + gap / 2, currentAngle + angle - gap / 2);
+              currentAngle += angle;
+              const isActive = activeSliceId === s.id;
+              const isDimmed = activeSliceId && activeSliceId !== s.id;
+              return `<path d="${d}" fill="${s.color}" data-slice-id="${s.id}" class="pie-slice ${isActive ? 'active' : ''} ${isDimmed ? 'dimmed' : ''}" />`;
+            }).join('');
+          }
+
+          const activeSlice = slices.find(s => s.id === activeSliceId && s.value > 0);
+          if (activeSlice) {
+            const pct = Math.round((activeSlice.value / totalValue) * 100);
+            pieCenterLabel.textContent = activeSlice.label;
+            pieCenterValue.textContent = formatINR(activeSlice.value);
+            pieCenterSub.textContent = `${pct}%`;
+          } else if (chartMode === 'overview') {
+            const pct = totals.totalBudget > 0 ? Math.round((totals.totalSpent / totals.totalBudget) * 100) : 100;
+            pieCenterLabel.textContent = totals.totalLeft < 0 ? 'Over Budget' : 'Spent';
+            pieCenterValue.textContent = `${pct}%`;
+            pieCenterSub.textContent = `${formatINR(totals.totalBudget)} total`;
+          } else {
+            pieCenterLabel.textContent = 'Total Spent';
+            pieCenterValue.textContent = formatINR(totals.totalSpent);
+            pieCenterSub.textContent = 'Online vs Cash';
+          }
+        }
+
+        pieLegend.innerHTML = slices.map(s => {
+          const pct = totalValue > 0 ? Math.round((s.value / totalValue) * 100) : 0;
+          const isActive = activeSliceId === s.id;
+          return `
+            <div class="legend-item ${isActive ? 'active' : ''}" data-slice-id="${s.id}">
+              <div class="legend-left">
+                <span class="dot" style="background:${s.color};"></span>
+                <span class="legend-name">${s.label}</span>
+              </div>
+              <div class="legend-right tabular-nums">
+                <span class="legend-amt">${formatINR(s.value)}</span>
+                <span class="legend-pct">${pct}%</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // --- Render Top-Up History ---
+      function renderTopupHistory(data, totals) {
+        if (totals.totalTopup > 0) {
+          topupTotalPill.textContent = `+${formatINR(totals.totalTopup)}`;
+          topupTotalPill.classList.remove('hidden');
+        } else {
+          topupTotalPill.classList.add('hidden');
+        }
+
+        const sorted = [...(data.topups || [])].sort((a, b) => (Number(a.day) || 1) - (Number(b.day) || 1));
+        if (!sorted.length) {
+          topupHistoryBody.innerHTML = '<div class="topup-empty">No mid-month top-ups yet</div>';
+          return;
+        }
+
+        topupHistoryBody.innerHTML = `<div class="topup-list">${sorted.map(t => {
+          const dayNum = Number(t.day) || 1;
+          const dName = DAY_NAMES[new Date(currentYear, currentMonth, dayNum).getDay()];
+          const isOnline = t.type === 'online';
+          return `
+            <button type="button" class="topup-row" data-edit-topup-id="${escapeHtml(t.id)}">
+              <div class="topup-row-left">
+                <span class="date-tag tabular-nums">${dayNum} ${dName}</span>
+                <span class="dot" style="background:${isOnline ? 'var(--cyan)' : 'var(--amber)'};"></span>
+                <span>${isOnline ? 'Online' : 'Offline'}</span>
+                ${t.note ? `<span class="topup-note">· (${escapeHtml(t.note)})</span>` : ''}
+              </div>
+              <span class="topup-amt tabular-nums">+${formatINR(t.amount)}</span>
+            </button>
+          `;
+        }).join('')}</div>`;
+      }
+
+      // --- Main Render ---
+      function renderAll() {
+        const data = getMonthData();
+        const totals = calculateTotals(data);
+        const unlocked = hasBaseBudget(data);
+        const daysInMonth = getDaysInMonth(currentYear, currentMonth);
+        const isCurrentMonth = (currentYear === today.getFullYear() && currentMonth === today.getMonth());
+        const todayDate = today.getDate();
+
+        // 1. Header
+        monthYearLabel.textContent = `${MONTH_NAMES[currentMonth]} ${currentYear}`;
+        todayPillBtn.classList.toggle('hidden', isCurrentMonth);
+
+        // 2. Pie Chart
+        renderPieChart(totals);
+
+        // 3. Wallet Cards
+        onlineLeftVal.textContent = formatINR(totals.onlineLeft);
+        onlineLeftVal.className = `wallet-remaining tabular-nums ${totals.onlineLeft < 0 ? 'negative' : ''}`;
+        onlineSpentVal.textContent = formatINR(totals.onlineSpent);
+        onlineBudgetVal.textContent = formatINR(totals.onlineBudget);
+        if (totals.onlineTopup > 0) {
+          onlineTopupSub.textContent = `Base ${formatINR(totals.baseOnlineBudget)} + ${formatINR(totals.onlineTopup)}`;
+          onlineTopupSub.classList.remove('hidden');
+        } else {
+          onlineTopupSub.classList.add('hidden');
+        }
+        const onPct = totals.onlineBudget > 0 ? Math.min(100, (totals.onlineSpent / totals.onlineBudget) * 100) : (totals.onlineSpent > 0 ? 100 : 0);
+        onlineProgressFill.style.width = `${onPct}%`;
+        onlineProgressFill.style.background = totals.onlineLeft < 0 ? 'var(--rose)' : 'var(--cyan)';
+
+        offlineLeftVal.textContent = formatINR(totals.offlineLeft);
+        offlineLeftVal.className = `wallet-remaining tabular-nums ${totals.offlineLeft < 0 ? 'negative' : ''}`;
+        offlineSpentVal.textContent = formatINR(totals.offlineSpent);
+        offlineBudgetVal.textContent = formatINR(totals.offlineBudget);
+        if (totals.offlineTopup > 0) {
+          offlineTopupSub.textContent = `Base ${formatINR(totals.baseOfflineBudget)} + ${formatINR(totals.offlineTopup)}`;
+          offlineTopupSub.classList.remove('hidden');
+        } else {
+          offlineTopupSub.classList.add('hidden');
+        }
+        const offPct = totals.offlineBudget > 0 ? Math.min(100, (totals.offlineSpent / totals.offlineBudget) * 100) : (totals.offlineSpent > 0 ? 100 : 0);
+        offlineProgressFill.style.width = `${offPct}%`;
+        offlineProgressFill.style.background = totals.offlineLeft < 0 ? 'var(--rose)' : 'var(--amber)';
+
+        // Gated Top-Up Button
+        addTopupActionBtn.classList.toggle('locked', !unlocked);
+        summaryTopupIcon.innerHTML = unlocked ? '' : LOCK_SVG;
+
+        // 4. Combined Totals Bar
+        totalLeftVal.textContent = formatINR(totals.totalLeft);
+        totalLeftVal.className = `total-val ${totals.totalLeft < 0 ? 'negative' : 'healthy'}`;
+        totalSpentVal.textContent = formatINR(totals.totalSpent);
+        totalBudgetVal.textContent = formatINR(totals.totalBudget);
+        dailyAvgVal.textContent = formatINR(Math.round(totals.dailyAvg));
+
+        // 5. Top-Up History
+        renderTopupHistory(data, totals);
+
+        // 6. Build Daily Rows + Count Traffic-Light Tiers
+        const topupsByDay = {};
+        (data.topups || []).forEach(t => {
+          const k = String(Number(t.day) || 1);
+          if (!topupsByDay[k]) topupsByDay[k] = [];
+          topupsByDay[k].push(t);
+        });
+
+        let runningAll = totals.baseTotalBudget;
+        let runningOnline = totals.baseOnlineBudget;
+        let runningOffline = totals.baseOfflineBudget;
+        let lowCount = 0, midCount = 0, highCount = 0;
+
+        const rowsHtml = [];
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dateObj = new Date(currentYear, currentMonth, d);
+          const dayName = DAY_NAMES[dateObj.getDay()];
+          const isToday = isCurrentMonth && d === todayDate;
+          const isWeekend = dateObj.getDay() === 0 || dateObj.getDay() === 6;
+
+          const entries = data.entries[String(d)] || [];
+          const dayTopups = topupsByDay[String(d)] || [];
+
+          let dayOnlineSpend = 0, dayOfflineSpend = 0;
+          entries.forEach(e => {
+            const amt = Number(e.amount) || 0;
+            if (e.type === 'online') dayOnlineSpend += amt;
+            else dayOfflineSpend += amt;
+          });
+          const dayTotalSpend = dayOnlineSpend + dayOfflineSpend;
+
+          let dayOnlineTopup = 0, dayOfflineTopup = 0;
+          dayTopups.forEach(t => {
+            const amt = Number(t.amount) || 0;
+            if (t.type === 'online') dayOnlineTopup += amt;
+            else dayOfflineTopup += amt;
+          });
+
+          runningAll = runningAll + dayOnlineTopup + dayOfflineTopup - dayTotalSpend;
+          runningOnline = runningOnline + dayOnlineTopup - dayOnlineSpend;
+          runningOffline = runningOffline + dayOfflineTopup - dayOfflineSpend;
+
+          const tier = getSpendTier(dayTotalSpend);
+          if (tier === 'low') lowCount++;
+          else if (tier === 'mid') midCount++;
+          else if (tier === 'high') highCount++;
+
+          if (spendFilter !== 'all' && tier !== spendFilter) continue;
+
+          const itemsHtml = [];
+          dayTopups.forEach(t => {
+            const note = t.note ? ` <span style="opacity:0.8; font-weight:500;">(${escapeHtml(t.note)})</span>` : '';
+            itemsHtml.push(`
+              <div class="inline-topup tabular-nums">
+                <span class="dot" style="background:${t.type === 'online' ? 'var(--cyan)' : 'var(--amber)'};"></span>
+                +${formatINR(t.amount)}${note}
+              </div>
+            `);
+          });
+
+          entries.forEach(e => {
+            const amt = formatINR(e.amount, false);
+            const note = e.note ? `<span class="spend-note">(${escapeHtml(e.note)})</span>` : '';
+            itemsHtml.push(`
+              <div class="spend-line tabular-nums">
+                <span class="spend-dot ${e.type === 'online' ? 'online' : 'offline'}"></span>
+                <span>${amt}${note}</span>
+              </div>
+            `);
+          });
+
+          if (dayTotalSpend > 0) {
+            itemsHtml.push(`<span class="tier-badge ${tier} tabular-nums">${formatINR(dayTotalSpend)}</span>`);
+          }
+
+          const hasActivity = balanceMode === 'all'
+            ? (entries.length > 0 || dayTopups.length > 0)
+            : (balanceMode === 'online' ? (dayOnlineSpend > 0 || dayOnlineTopup > 0) : (dayOfflineSpend > 0 || dayOfflineTopup > 0));
+
+          const activeLeft = balanceMode === 'all' ? runningAll : (balanceMode === 'online' ? runningOnline : runningOffline);
+          const leftDisplay = hasActivity ? formatINR(activeLeft, false) : '';
+          const leftClass = `col-left cell-left tabular-nums ${activeLeft < 0 ? 'negative' : ''}`;
+
+          const rowClasses = [
+            isToday ? 'is-today' : '',
+            tier !== 'none' ? `tier-${tier}` : ''
+          ].filter(Boolean).join(' ');
+
+          rowsHtml.push(`
+            <tr data-day="${d}" class="${rowClasses}">
+              <td class="col-date"><span class="date-num tabular-nums">${d}</span></td>
+              <td class="col-day cell-day ${isWeekend ? 'weekend' : ''}">${dayName}</td>
+              <td class="col-spend">${itemsHtml.length ? `<div class="spend-stack">${itemsHtml.join('')}</div>` : ''}</td>
+              <td class="${leftClass}">${leftDisplay}</td>
+            </tr>
+          `);
+        }
+
+        // Render Filter Bar with Live Counts
+        const lowLim = appData.settings.lowLimit;
+        const highLim = appData.settings.highLimit;
+        spendFilterBar.innerHTML = `
+          <button type="button" class="filter-chip ${spendFilter === 'all' ? 'active' : ''}" data-filter="all">All</button>
+          <button type="button" class="filter-chip tabular-nums ${spendFilter === 'low' ? 'active' : ''}" data-filter="low">🟢 ≤₹${lowLim} (${lowCount})</button>
+          <button type="button" class="filter-chip tabular-nums ${spendFilter === 'mid' ? 'active' : ''}" data-filter="mid">🟡 ₹${lowLim + 1}–${highLim} (${midCount})</button>
+          <button type="button" class="filter-chip tabular-nums ${spendFilter === 'high' ? 'active' : ''}" data-filter="high">🔴 &gt;₹${highLim} (${highCount})</button>
+        `;
+
+        leftColHeader.textContent = balanceMode === 'all' ? 'Left ₹' : (balanceMode === 'online' ? 'Online ₹' : 'Offline ₹');
+        expenseTableBody.innerHTML = rowsHtml.length
+          ? rowsHtml.join('')
+          : '<tr class="empty-filter-row"><td colspan="4">No days match this spend filter.</td></tr>';
+      }
+
+      // --- Day Detail Modal ---
+      function openDayModal(day) {
+        const daysInMonth = getDaysInMonth(currentYear, currentMonth);
+        activeDate = Math.min(Math.max(1, day), daysInMonth);
+        populateDateSelect(dayDateSelect, activeDate);
+        resetDayForm('spend');
+        renderDayModalEntries();
+        dayModalBackdrop.classList.remove('hidden');
+        updateBodyScrollLock();
+        setTimeout(() => dayAmountInput.focus(), 140);
+      }
+
+      function closeDayModal() {
+        dayModalBackdrop.classList.add('hidden');
+        resetDayForm('spend');
+        updateBodyScrollLock();
+      }
+
+      function setDayEntryType(type) {
+        if (dayFormKind === 'topup' && !hasWalletBaseBudget(type)) {
+          showToast(`Set a ${type === 'online' ? 'Online (UPI)' : 'Offline (Cash)'} base budget first`);
+          return;
+        }
+        dayEntryType = type;
+        const lockOnline = dayFormKind === 'topup' && !hasWalletBaseBudget('online');
+        const lockOffline = dayFormKind === 'topup' && !hasWalletBaseBudget('offline');
+        dayTypeOnlineBtn.className = `mode-btn ${type === 'online' ? 'active-online' : ''} ${lockOnline ? 'locked' : ''}`;
+        dayTypeOfflineBtn.className = `mode-btn ${type === 'offline' ? 'active-offline' : ''} ${lockOffline ? 'locked' : ''}`;
+      }
+
+      function setDayFormKind(kind) {
+        const unlocked = hasBaseBudget();
+        if (kind === 'topup' && !unlocked) {
+          handleLockedTopupTap();
+          return;
+        }
+        dayFormKind = kind;
+        dayTabSpendBtn.className = `mode-btn ${kind === 'spend' ? 'active-neutral' : ''}`;
+        dayTabTopupBtn.className = `mode-btn ${kind === 'topup' ? 'active-emerald' : ''} ${!unlocked ? 'locked' : ''}`;
+        dayTabTopupIcon.innerHTML = unlocked ? '' : LOCK_SVG;
+
+        if (kind === 'topup' && !hasWalletBaseBudget(dayEntryType)) {
+          dayEntryType = getDefaultTopupWallet();
+        }
+        setDayEntryType(dayEntryType);
+
+        if (kind === 'spend') {
+          dayFormModeLabel.textContent = editingDayItemId ? 'Editing Spend' : 'New Spend';
+          dayNoteInput.placeholder = 'Note (e.g. ML, Food)';
+          daySubmitBtn.textContent = editingDayItemId ? 'Update Spend' : 'Add Spend';
+          daySubmitBtn.className = 'primary-btn';
+        } else {
+          dayFormModeLabel.textContent = editingDayItemId ? 'Editing Top-Up' : 'New Mid-Month Top-Up';
+          dayNoteInput.placeholder = 'Note (e.g. Extra funds)';
+          daySubmitBtn.textContent = editingDayItemId ? 'Update Top-Up' : '+ Add Top-Up';
+          daySubmitBtn.className = 'primary-btn emerald';
+        }
+      }
+
+      function resetDayForm(kind = 'spend') {
+        editingDayItemId = null;
+        dayAmountInput.value = '';
+        dayNoteInput.value = '';
+        cancelEditDayBtn.style.display = 'none';
+        setDayEntryType('online');
+        setDayFormKind(kind);
+      }
+
+      function renderDayModalEntries() {
+        const dName = DAY_NAMES[new Date(currentYear, currentMonth, activeDate).getDay()];
+        dayModalTitle.textContent = `${activeDate} ${SHORT_MONTHS[currentMonth]} · ${dName}`;
+        dayDateSelect.value = activeDate;
+
+        const data = getMonthData();
+        const spends = data.entries[String(activeDate)] || [];
+        const topups = (data.topups || []).filter(t => Number(t.day) === activeDate);
+        const dayTotal = spends.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+        const tier = getSpendTier(dayTotal);
+
+        if (dayTotal <= 0) {
+          dayStatusBadge.innerHTML = '<span style="font-size:11.5px; color:var(--text-muted);">No spend logged</span>';
+        } else {
+          const label = tier === 'low' ? 'Low Spend' : (tier === 'mid' ? 'Moderate Spend' : 'High Spend');
+          dayStatusBadge.innerHTML = `<span class="tier-badge ${tier} tabular-nums">${label} · ${formatINR(dayTotal)}</span>`;
+        }
+
+        if (!spends.length && !topups.length) {
+          dayEntriesContainer.innerHTML = '<div class="empty-day">No spends or top-ups for this date yet.</div>';
+          return;
+        }
+
+        const rows = [];
+        topups.forEach(t => {
+          const isOnline = t.type === 'online';
+          rows.push(`
+            <div class="entry-row is-topup">
+              <div class="entry-info">
+                <span class="mode-pill ${isOnline ? 'online' : 'offline'}">${isOnline ? 'UPI' : 'Cash'}</span>
+                <div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                  <span class="entry-amt emerald tabular-nums">+${formatINR(t.amount)}</span>
+                  <span class="entry-note">${t.note ? `(${escapeHtml(t.note)})` : '(Top-Up)'}</span>
+                </div>
+              </div>
+              <div class="entry-actions">
+                <button type="button" class="icon-btn" data-edit-kind="topup" data-item-id="${escapeHtml(t.id)}" aria-label="Edit">✎</button>
+                <button type="button" class="icon-btn" data-del-kind="topup" data-item-id="${escapeHtml(t.id)}" aria-label="Delete" style="color:var(--rose);">✕</button>
+              </div>
+            </div>
+          `);
+        });
+
+        spends.forEach(e => {
+          const isOnline = e.type === 'online';
+          rows.push(`
+            <div class="entry-row">
+              <div class="entry-info">
+                <span class="mode-pill ${isOnline ? 'online' : 'offline'}">${isOnline ? 'UPI' : 'Cash'}</span>
+                <div style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                  <span class="entry-amt tabular-nums">${formatINR(e.amount)}</span>
+                  ${e.note ? `<span class="entry-note">(${escapeHtml(e.note)})</span>` : ''}
+                </div>
+              </div>
+              <div class="entry-actions">
+                <button type="button" class="icon-btn" data-edit-kind="spend" data-item-id="${escapeHtml(e.id)}" aria-label="Edit">✎</button>
+                <button type="button" class="icon-btn" data-del-kind="spend" data-item-id="${escapeHtml(e.id)}" aria-label="Delete" style="color:var(--rose);">✕</button>
+              </div>
+            </div>
+          `);
+        });
+
+        dayEntriesContainer.innerHTML = rows.join('');
+      }
+
+      // --- Budget Modal ---
+      function openBudgetModal(focusType = null) {
+        const data = getMonthData();
+        budgetModalMonthLabel.textContent = `${MONTH_NAMES[currentMonth]} ${currentYear}`;
+        currentOnlineBudgetHint.textContent = `Current: ${formatINR(data.onlineBudget)}`;
+        currentOfflineBudgetHint.textContent = `Current: ${formatINR(data.offlineBudget)}`;
+        onlineBudgetInput.value = data.onlineBudget || '';
+        offlineBudgetInput.value = data.offlineBudget || '';
+        budgetModalBackdrop.classList.remove('hidden');
+        updateBodyScrollLock();
+        setTimeout(() => {
+          if (focusType === 'online') onlineBudgetInput.focus();
+          else if (focusType === 'offline') offlineBudgetInput.focus();
+        }, 140);
+      }
+
+      function closeBudgetModal() {
+        budgetModalBackdrop.classList.add('hidden');
+        updateBodyScrollLock();
+      }
+
+      // --- Top-Up Modal ---
+      function setTopupModalType(type) {
+        if (!hasWalletBaseBudget(type)) {
+          showToast(`Set a ${type === 'online' ? 'Online (UPI)' : 'Offline (Cash)'} base budget first`);
+          return;
+        }
+        topupType = type;
+        const lockOnline = !hasWalletBaseBudget('online');
+        const lockOffline = !hasWalletBaseBudget('offline');
+        topupTypeOnlineBtn.className = `mode-btn ${type === 'online' ? 'active-online' : ''} ${lockOnline ? 'locked' : ''}`;
+        topupTypeOfflineBtn.className = `mode-btn ${type === 'offline' ? 'active-offline' : ''} ${lockOffline ? 'locked' : ''}`;
+        topupOnlineLabel.textContent = lockOnline ? 'Online (No budget)' : 'Online (UPI)';
+        topupOfflineLabel.textContent = lockOffline ? 'Offline (No budget)' : 'Offline (Cash)';
+      }
+
+      function openTopupModal(editId = null) {
+        if (!hasBaseBudget()) {
+          handleLockedTopupTap();
+          return;
+        }
+        const data = getMonthData();
+        const isCur = (currentYear === today.getFullYear() && currentMonth === today.getMonth());
+        const defaultDay = isCur ? today.getDate() : 1;
+
+        editingTopupId = editId;
+        if (editId) {
+          const existing = (data.topups || []).find(t => t.id === editId);
+          if (!existing) return;
+          topupModalTitle.textContent = 'Edit Top-Up';
+          topupModalSub.textContent = `${MONTH_NAMES[currentMonth]} ${currentYear}`;
+          populateDateSelect(topupDateSelect, Number(existing.day) || 1);
+          setTopupModalType(existing.type === 'offline' ? 'offline' : 'online');
+          topupAmountInput.value = existing.amount;
+          topupNoteInput.value = existing.note || '';
+          topupSubmitWrap.innerHTML = `
+            <div class="btn-row-2">
+              <button type="button" id="deleteTopupInModalBtn" class="btn-danger">Delete</button>
+              <button type="submit" class="primary-btn emerald">Update Top-Up</button>
+            </div>
+          `;
+          document.getElementById('deleteTopupInModalBtn').addEventListener('click', () => {
+            data.topups = data.topups.filter(t => t.id !== editingTopupId);
+            saveAppData();
+            renderAll();
+            closeTopupModal();
+            showToast('Top-up deleted');
+          });
+        } else {
+          topupModalTitle.textContent = 'Add Mid-Month Top-Up';
+          topupModalSub.textContent = `${MONTH_NAMES[currentMonth]} ${currentYear}`;
+          populateDateSelect(topupDateSelect, defaultDay);
+          setTopupModalType(getDefaultTopupWallet(data));
+          topupAmountInput.value = '';
+          topupNoteInput.value = '';
+          topupSubmitWrap.innerHTML = '<button type="submit" class="primary-btn emerald">+ Add Top-Up</button>';
+        }
+
+        topupModalBackdrop.classList.remove('hidden');
+        updateBodyScrollLock();
+        setTimeout(() => topupAmountInput.focus(), 140);
+      }
+
+      function closeTopupModal() {
+        topupModalBackdrop.classList.add('hidden');
+        editingTopupId = null;
+        updateBodyScrollLock();
+      }
+
+      // --- Limits Modal ---
+      function openLimitsModal() {
+        lowLimitInput.value = appData.settings.lowLimit;
+        highLimitInput.value = appData.settings.highLimit;
+        limitsModalBackdrop.classList.remove('hidden');
+        updateBodyScrollLock();
+      }
+
+      function closeLimitsModal() {
+        limitsModalBackdrop.classList.add('hidden');
+        updateBodyScrollLock();
+      }
+
+      // --- Confirm Modal ---
+      function openConfirm(title, message, okLabel, cb) {
+        confirmTitle.textContent = title;
+        confirmMessage.textContent = message;
+        confirmOkBtn.textContent = okLabel;
+        pendingConfirmCallback = cb;
+        confirmModalBackdrop.classList.remove('hidden');
+        updateBodyScrollLock();
+      }
+
+      function closeConfirm() {
+        confirmModalBackdrop.classList.add('hidden');
+        pendingConfirmCallback = null;
+        updateBodyScrollLock();
+      }
+
+      // --- Export Helper ---
+      function downloadFile(content, filename, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      // --- Event Listeners ---
+      prevMonthBtn.addEventListener('click', () => {
+        currentMonth--;
+        if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+        activeSliceId = null;
+        spendFilter = 'all';
+        renderAll();
+      });
+
+      nextMonthBtn.addEventListener('click', () => {
+        currentMonth++;
+        if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+        activeSliceId = null;
+        spendFilter = 'all';
+        renderAll();
+      });
+
+      todayPillBtn.addEventListener('click', () => {
+        currentYear = today.getFullYear();
+        currentMonth = today.getMonth();
+        activeSliceId = null;
+        spendFilter = 'all';
+        renderAll();
+      });
+
+      // Overflow Menu
+      menuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        menuDropdown.classList.toggle('hidden');
+      });
+      document.addEventListener('click', () => menuDropdown.classList.add('hidden'));
+
+      exportJsonBtn.addEventListener('click', () => {
+        downloadFile(JSON.stringify(appData, null, 2), `my-budget-backup-${getMonthKey(currentYear, currentMonth)}.json`, 'application/json');
+        showToast('Backup exported');
+      });
+
+      importJsonBtn.addEventListener('click', () => importFileInput.click());
+      importFileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (!parsed || typeof parsed !== 'object') throw new Error();
+            if (parsed.months && typeof parsed.months === 'object') {
+              Object.keys(parsed.months).forEach(k => { parsed.months[k] = normalizeMonth(parsed.months[k]); });
+              const low = Math.max(1, Number(parsed.settings && parsed.settings.lowLimit) || 25);
+              const high = Math.max(low + 1, Number(parsed.settings && parsed.settings.highLimit) || 60);
+              appData = { months: parsed.months, settings: { lowLimit: low, highLimit: high } };
+            } else {
+              const months = {};
+              Object.keys(parsed).forEach(k => { months[k] = normalizeMonth(parsed[k]); });
+              appData.months = months;
+            }
+            saveAppData();
+            renderAll();
+            showToast('Backup imported');
+          } catch {
+            showToast('Invalid JSON file');
+          }
+          importFileInput.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      exportCsvBtn.addEventListener('click', () => {
+        const data = getMonthData();
+        const totals = calculateTotals(data);
+        const daysInMonth = getDaysInMonth(currentYear, currentMonth);
+        let runningLeft = totals.baseTotalBudget;
+
+        const lines = [
+          `Month,${MONTH_NAMES[currentMonth]} ${currentYear}`,
+          `Base Online,${totals.baseOnlineBudget},Base Offline,${totals.baseOfflineBudget},Top-Ups,${totals.totalTopup},Total Budget,${totals.totalBudget}`,
+          '',
+          'Date,Day,Top-Ups,Spends,Left'
+        ];
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dayName = DAY_NAMES[new Date(currentYear, currentMonth, d).getDay()];
+          const entries = data.entries[String(d)] || [];
+          const dayTopups = (data.topups || []).filter(t => Number(t.day) === d);
+          const tSum = dayTopups.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+          const sSum = entries.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+          runningLeft = runningLeft + tSum - sSum;
+          const tStr = dayTopups.map(t => `+${t.amount}${t.note ? `(${t.note})` : ''}`).join(' + ');
+          const sStr = entries.map(e => `${e.amount}${e.note ? `(${e.note})` : ''}`).join(' + ');
+          const hasAct = entries.length > 0 || dayTopups.length > 0;
+          lines.push(`${d},${dayName},"${tStr}","${sStr}",${hasAct ? runningLeft : ''}`);
+        }
+        downloadFile(lines.join('\n'), `my-budget-${getMonthKey(currentYear, currentMonth)}.csv`, 'text/csv');
+        showToast('CSV exported');
+      });
+
+      colorLimitsBtn.addEventListener('click', openLimitsModal);
+
+      clearMonthBtn.addEventListener('click', () => {
+        openConfirm(
+          `Reset ${MONTH_NAMES[currentMonth]} ${currentYear}?`,
+          'This removes all budgets, top-ups, and spends for this month only.',
+          'Reset',
+          () => {
+            delete appData.months[getMonthKey(currentYear, currentMonth)];
+            saveAppData();
+            activeSliceId = null;
+            spendFilter = 'all';
+            renderAll();
+            showToast('Month reset');
+          }
+        );
+      });
+
+      // Summary & Pie Chart
+      toggleSummaryBtn.addEventListener('click', () => {
+        summaryCollapsed = !summaryCollapsed;
+        summaryCard.classList.toggle('collapsed', summaryCollapsed);
+        toggleSummaryLabel.textContent = summaryCollapsed ? 'Show' : 'Hide';
+        toggleSummaryBtn.setAttribute('aria-expanded', String(!summaryCollapsed));
+      });
+
+      chartModeOverview.addEventListener('click', () => {
+        chartMode = 'overview';
+        activeSliceId = null;
+        chartModeOverview.classList.add('active');
+        chartModeSplit.classList.remove('active');
+        renderPieChart(calculateTotals(getMonthData()));
+      });
+
+      chartModeSplit.addEventListener('click', () => {
+        chartMode = 'split';
+        activeSliceId = null;
+        chartModeSplit.classList.add('active');
+        chartModeOverview.classList.remove('active');
+        renderPieChart(calculateTotals(getMonthData()));
+      });
+
+      function toggleSlice(id) {
+        activeSliceId = (activeSliceId === id) ? null : id;
+        renderPieChart(calculateTotals(getMonthData()));
+      }
+      pieSvg.addEventListener('click', (e) => {
+        const el = e.target.closest('[data-slice-id]');
+        if (el) toggleSlice(el.getAttribute('data-slice-id'));
+      });
+      pieLegend.addEventListener('click', (e) => {
+        const el = e.target.closest('[data-slice-id]');
+        if (el) toggleSlice(el.getAttribute('data-slice-id'));
+      });
+
+      // Wallet & Action Buttons
+      editOnlineCardBtn.addEventListener('click', () => openBudgetModal('online'));
+      editOfflineCardBtn.addEventListener('click', () => openBudgetModal('offline'));
+      setBudgetActionBtn.addEventListener('click', () => openBudgetModal('online'));
+      addTopupActionBtn.addEventListener('click', () => openTopupModal(null));
+
+      // Top-Up History Click
+      topupHistoryBody.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-edit-topup-id]');
+        if (btn) openTopupModal(btn.getAttribute('data-edit-topup-id'));
+      });
+
+      // Spend Intensity Filter Bar
+      spendFilterBar.addEventListener('click', (e) => {
+        const chip = e.target.closest('[data-filter]');
+        if (!chip) return;
+        const next = chip.getAttribute('data-filter');
+        spendFilter = (spendFilter === next && next !== 'all') ? 'all' : next;
+        renderAll();
+      });
+
+      // Balance Column Toggle
+      balanceButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          balanceMode = btn.getAttribute('data-mode');
+          balanceButtons.forEach(b => b.classList.toggle('active', b === btn));
+          renderAll();
+        });
+      });
+
+      // Daily Table Row Click & FAB
+      expenseTableBody.addEventListener('click', (e) => {
+        const row = e.target.closest('tr[data-day]');
+        if (row) openDayModal(parseInt(row.getAttribute('data-day'), 10));
+      });
+
+      quickAddBtn.addEventListener('click', () => {
+        const isCur = (currentYear === today.getFullYear() && currentMonth === today.getMonth());
+        openDayModal(isCur ? today.getDate() : 1);
+      });
+
+      // Day Modal Events
+      closeDayModalBtn.addEventListener('click', closeDayModal);
+      dayModalBackdrop.addEventListener('click', (e) => { if (e.target === dayModalBackdrop) closeDayModal(); });
+      dayDateSelect.addEventListener('change', (e) => {
+        activeDate = parseInt(e.target.value, 10);
+        resetDayForm('spend');
+        renderDayModalEntries();
+      });
+      dayTabSpendBtn.addEventListener('click', () => {
+        editingDayItemId = null;
+        cancelEditDayBtn.style.display = 'none';
+        setDayFormKind('spend');
+      });
+      dayTabTopupBtn.addEventListener('click', () => {
+        if (!hasBaseBudget()) { handleLockedTopupTap(); return; }
+        editingDayItemId = null;
+        cancelEditDayBtn.style.display = 'none';
+        setDayFormKind('topup');
+      });
+      dayTypeOnlineBtn.addEventListener('click', () => setDayEntryType('online'));
+      dayTypeOfflineBtn.addEventListener('click', () => setDayEntryType('offline'));
+      cancelEditDayBtn.addEventListener('click', () => resetDayForm(dayFormKind));
+
+      dayEntriesContainer.addEventListener('click', (e) => {
+        const editBtn = e.target.closest('[data-edit-kind]');
+        const delBtn = e.target.closest('[data-del-kind]');
+        const data = getMonthData();
+        const dayKey = String(activeDate);
+
+        if (editBtn) {
+          const kind = editBtn.getAttribute('data-edit-kind');
+          const id = editBtn.getAttribute('data-item-id');
+          if (kind === 'spend') {
+            const item = (data.entries[dayKey] || []).find(x => x.id === id);
+            if (!item) return;
+            editingDayItemId = id;
+            setDayFormKind('spend');
+            setDayEntryType(item.type);
+            dayAmountInput.value = item.amount;
+            dayNoteInput.value = item.note || '';
+            cancelEditDayBtn.style.display = 'inline';
+            dayAmountInput.focus();
+          } else {
+            const item = (data.topups || []).find(x => x.id === id);
+            if (!item) return;
+            editingDayItemId = id;
+            setDayFormKind('topup');
+            setDayEntryType(item.type);
+            dayAmountInput.value = item.amount;
+            dayNoteInput.value = item.note || '';
+            cancelEditDayBtn.style.display = 'inline';
+            dayAmountInput.focus();
+          }
+        } else if (delBtn) {
+          const kind = delBtn.getAttribute('data-del-kind');
+          const id = delBtn.getAttribute('data-item-id');
+          if (kind === 'spend') {
+            data.entries[dayKey] = (data.entries[dayKey] || []).filter(x => x.id !== id);
+            if (!data.entries[dayKey].length) delete data.entries[dayKey];
+            showToast('Spend deleted');
+          } else {
+            data.topups = (data.topups || []).filter(x => x.id !== id);
+            showToast('Top-up deleted');
+          }
+          if (editingDayItemId === id) resetDayForm(dayFormKind);
+          saveAppData();
+          renderAll();
+          renderDayModalEntries();
+        }
+      });
+
+      dayEntryForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const amount = parseFloat(dayAmountInput.value);
+        if (isNaN(amount) || amount <= 0) { showToast('Enter a valid amount'); return; }
+        const note = dayNoteInput.value.trim();
+        const data = getMonthData();
+        const dayKey = String(activeDate);
+
+        if (dayFormKind === 'spend') {
+          if (!data.entries[dayKey]) data.entries[dayKey] = [];
+          if (editingDayItemId) {
+            const idx = data.entries[dayKey].findIndex(x => x.id === editingDayItemId);
+            if (idx !== -1) data.entries[dayKey][idx] = { id: editingDayItemId, type: dayEntryType, amount, note };
+            showToast('Spend updated');
+          } else {
+            data.entries[dayKey].push({ id: `sp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, type: dayEntryType, amount, note });
+            showToast('Spend saved');
+          }
+        } else {
+          if (!hasBaseBudget(data)) { handleLockedTopupTap(); return; }
+          if (editingDayItemId) {
+            const idx = data.topups.findIndex(x => x.id === editingDayItemId);
+            if (idx !== -1) data.topups[idx] = { id: editingDayItemId, day: activeDate, type: dayEntryType, amount, note };
+            showToast('Top-up updated');
+          } else {
+            data.topups.push({ id: `tu-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, day: activeDate, type: dayEntryType, amount, note });
+            showToast('Top-up added');
+          }
+        }
+
+        saveAppData();
+        resetDayForm(dayFormKind);
+        renderAll();
+        renderDayModalEntries();
+      });
+
+      // Budget Modal Events
+      closeBudgetModalBtn.addEventListener('click', closeBudgetModal);
+      budgetModalBackdrop.addEventListener('click', (e) => { if (e.target === budgetModalBackdrop) closeBudgetModal(); });
+      budgetForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const data = getMonthData();
+        const onVal = parseFloat(onlineBudgetInput.value);
+        const offVal = parseFloat(offlineBudgetInput.value);
+        data.onlineBudget = isNaN(onVal) ? 0 : Math.max(0, onVal);
+        data.offlineBudget = isNaN(offVal) ? 0 : Math.max(0, offVal);
+        saveAppData();
+        renderAll();
+        closeBudgetModal();
+        showToast('Monthly budget saved');
+      });
+
+      // Top-Up Modal Events
+      closeTopupModalBtn.addEventListener('click', closeTopupModal);
+      topupModalBackdrop.addEventListener('click', (e) => { if (e.target === topupModalBackdrop) closeTopupModal(); });
+      topupTypeOnlineBtn.addEventListener('click', () => setTopupModalType('online'));
+      topupTypeOfflineBtn.addEventListener('click', () => setTopupModalType('offline'));
+      topupForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const data = getMonthData();
+        if (!hasBaseBudget(data)) { handleLockedTopupTap(); closeTopupModal(); return; }
+        const amount = parseFloat(topupAmountInput.value);
+        if (isNaN(amount) || amount <= 0) { showToast('Enter a valid amount'); return; }
+        const day = parseInt(topupDateSelect.value, 10) || 1;
+        const note = topupNoteInput.value.trim();
+
+        if (editingTopupId) {
+          const idx = data.topups.findIndex(t => t.id === editingTopupId);
+          if (idx !== -1) data.topups[idx] = { id: editingTopupId, day, type: topupType, amount, note };
+          showToast('Top-up updated');
+        } else {
+          data.topups.push({ id: `tu-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, day, type: topupType, amount, note });
+          showToast('Top-up added');
+        }
+        saveAppData();
+        renderAll();
+        closeTopupModal();
+      });
+
+      // Limits Modal Events
+      closeLimitsModalBtn.addEventListener('click', closeLimitsModal);
+      limitsModalBackdrop.addEventListener('click', (e) => { if (e.target === limitsModalBackdrop) closeLimitsModal(); });
+      limitsForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const low = parseInt(lowLimitInput.value, 10);
+        const high = parseInt(highLimitInput.value, 10);
+        if (isNaN(low) || isNaN(high) || low < 1 || high <= low) {
+          showToast('Red limit must be higher than Green limit');
+          return;
+        }
+        appData.settings.lowLimit = low;
+        appData.settings.highLimit = high;
+        saveAppData();
+        renderAll();
+        closeLimitsModal();
+        showToast('Spend color limits updated');
+      });
+
+      // Confirm Modal Events
+      confirmCancelBtn.addEventListener('click', closeConfirm);
+      confirmModalBackdrop.addEventListener('click', (e) => { if (e.target === confirmModalBackdrop) closeConfirm(); });
+      confirmOkBtn.addEventListener('click', () => {
+        if (pendingConfirmCallback) pendingConfirmCallback();
+        closeConfirm();
+      });
+
+      // Initial Render
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
