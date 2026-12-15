@@ -11,37 +11,37 @@ html
   <style>
     /* =====================================================================
        APPLE CRYSTAL GLASS ON PURE OLED BLACK
-       Zero backdrop-filter · Zero blur() · Zero content-visibility/contain
-       100% Pure CSS Gradients & Specular Rim Highlights · 60fps Android Safe
+       Zero backdrop-filter · Zero filter: blur() · Zero content-visibility/contain
+       100% GPU-Safe CSS Gradients & Specular Rim Highlights · 60fps Android Chrome
        ===================================================================== */
     :root {
       --bg-oled: #000000;
 
       /* Crystal Glass Surfaces (Pure CSS Linear Gradients) */
-      --glass-card: linear-gradient(155deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.03) 45%, rgba(255, 255, 255, 0.015) 100%);
-      --glass-elevated: linear-gradient(155deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.04) 50%, rgba(255, 255, 255, 0.02) 100%);
-      --glass-quiet: linear-gradient(155deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.015) 100%);
-      --glass-solid: rgba(10, 12, 16, 0.96);
+      --glass-card: linear-gradient(155deg, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.025) 55%, rgba(255, 255, 255, 0.045) 100%);
+      --glass-elevated: linear-gradient(155deg, rgba(255, 255, 255, 0.125) 0%, rgba(255, 255, 255, 0.038) 55%, rgba(255, 255, 255, 0.055) 100%);
+      --glass-quiet: linear-gradient(155deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.012) 100%);
+      --glass-solid: rgba(10, 12, 17, 0.97);
 
-      /* Hairline Borders & Top-Edge Specular Rim */
-      --border-hairline: rgba(255, 255, 255, 0.13);
-      --border-soft: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.22);
-      --rim-top: inset 0 1px 0 rgba(255, 255, 255, 0.22);
-      --rim-soft: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      /* Crisp Hairline Borders & Top-Edge Specular Rim */
+      --border-hairline: rgba(255, 255, 255, 0.11);
+      --border-soft: rgba(255, 255, 255, 0.075);
+      --border-strong: rgba(255, 255, 255, 0.20);
+      --rim-top: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      --rim-bright: inset 0 1px 0 rgba(255, 255, 255, 0.24);
 
       /* Typography */
       --text-primary: #f8fafc;
-      --text-secondary: rgba(226, 232, 240, 0.76);
-      --text-muted: rgba(148, 163, 184, 0.64);
+      --text-secondary: rgba(226, 232, 240, 0.78);
+      --text-muted: rgba(148, 163, 184, 0.62);
 
       /* Accents */
       --sky: #38bdf8;
       --blue: #0a84ff;
-      --amber: #fbbf24;
-      --amber-deep: #f59e0b;
-      --emerald: #34d399;
-      --emerald-deep: #10b981;
+      --amber: #f59e0b;
+      --amber-light: #fbbf24;
+      --emerald: #10b981;
+      --emerald-light: #34d399;
       --rose: #fb7185;
       --rose-deep: #f43f5e;
 
@@ -57,24 +57,26 @@ html
       padding: 0;
     }
 
-    html {
-      background: var(--bg-oled);
+    html, body {
+      background-color: var(--bg-oled);
+      margin: 0;
+      overflow-x: clip;
       min-height: 100%;
     }
 
     body {
-      /* Lightweight static subtle radial glow directly on body over pure OLED black */
-      background-color: var(--bg-oled);
+      /* Subtle fixed radial ambient light over pure OLED black (zero blur filter) */
       background-image:
-        radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.11) 0%, transparent 38%),
-        radial-gradient(circle at 88% 36%, rgba(52, 211, 153, 0.08) 0%, transparent 36%);
+        radial-gradient(circle at 12% 6%, rgba(56, 189, 248, 0.10) 0%, transparent 36%),
+        radial-gradient(circle at 88% 28%, rgba(16, 185, 129, 0.08) 0%, transparent 34%),
+        radial-gradient(circle at 50% 85%, rgba(99, 102, 241, 0.06) 0%, transparent 40%);
       background-repeat: no-repeat;
+      background-attachment: fixed;
       color: var(--text-primary);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
       -webkit-font-smoothing: antialiased;
       -webkit-tap-highlight-color: transparent;
       line-height: 1.4;
-      overflow-x: clip;
       min-height: 100vh;
     }
 
@@ -110,7 +112,7 @@ html
       width: 100%;
       max-width: 480px;
       margin: 0 auto;
-      padding-bottom: 110px;
+      padding-bottom: 120px;
     }
 
     .section-pad {
@@ -118,7 +120,7 @@ html
     }
 
     /* =====================================================================
-       1. STICKY HEADER (SOLID-ALPHA FROSTED DARK, ZERO BACKDROP-FILTER)
+       1. STICKY HEADER
        ===================================================================== */
     .top-header {
       position: sticky;
@@ -170,7 +172,7 @@ html
       flex-shrink: 0;
     }
 
-    /* Circular Crystal Glass Icon Buttons */
+    /* Circular Crystal Glass Lens Buttons */
     .circle-glass-btn {
       width: 36px;
       height: 36px;
@@ -181,7 +183,7 @@ html
       color: var(--text-primary);
       background: var(--glass-elevated);
       border: 1px solid var(--border-hairline);
-      box-shadow: var(--rim-top);
+      box-shadow: var(--rim-bright);
       transition: transform 120ms ease, opacity 120ms ease;
     }
     .circle-glass-btn:active {
@@ -195,7 +197,7 @@ html
       color: #7dd3fc;
       background: linear-gradient(155deg, rgba(56, 189, 248, 0.22) 0%, rgba(10, 132, 255, 0.10) 100%);
       border: 1px solid rgba(56, 189, 248, 0.36);
-      box-shadow: var(--rim-soft);
+      box-shadow: var(--rim-top);
       padding: 6px 11px;
       border-radius: var(--radius-full);
       transition: transform 120ms ease;
@@ -212,7 +214,7 @@ html
       width: 224px;
       background: var(--glass-solid);
       border: 1px solid var(--border-strong);
-      box-shadow: var(--rim-top), 0 12px 28px rgba(0, 0, 0, 0.85);
+      box-shadow: var(--rim-bright), 0 12px 28px rgba(0, 0, 0, 0.88);
       border-radius: 16px;
       padding: 6px;
       z-index: 45;
@@ -220,13 +222,12 @@ html
       visibility: visible;
       transform: translateY(0) scale(1);
       transform-origin: top right;
-      transition: opacity 130ms ease, transform 130ms ease, visibility 130ms ease;
+      transition: opacity 130ms ease, transform 130ms ease;
     }
     .menu-dropdown.hidden {
+      display: none;
       opacity: 0;
-      visibility: hidden;
       pointer-events: none;
-      transform: translateY(-6px) scale(0.97);
     }
     .menu-item {
       width: 100%;
@@ -289,7 +290,7 @@ html
       background: var(--glass-elevated);
       color: var(--text-primary);
       border: 1px solid var(--border-strong);
-      box-shadow: var(--rim-soft);
+      box-shadow: var(--rim-top);
     }
 
     .collapse-btn {
@@ -303,7 +304,7 @@ html
       border-radius: var(--radius-full);
       background: var(--glass-card);
       border: 1px solid var(--border-hairline);
-      box-shadow: var(--rim-soft);
+      box-shadow: var(--rim-top);
       transition: transform 120ms ease;
     }
     .collapse-btn:active { transform: scale(0.95); }
@@ -312,7 +313,7 @@ html
     .summary-card.collapsed .summary-collapsible { display: none; }
     .summary-card.collapsed .summary-header { margin-bottom: 10px; }
 
-    /* Donut Chart + Glossy Raised Crystal Centerpiece */
+    /* Donut Chart + Raised Crystal Centerpiece */
     .chart-layout {
       display: flex;
       align-items: center;
@@ -335,7 +336,7 @@ html
       justify-content: center;
       background: var(--glass-card);
       border: 1px solid var(--border-hairline);
-      box-shadow: var(--rim-top);
+      box-shadow: var(--rim-bright);
     }
 
     .pie-svg {
@@ -365,7 +366,7 @@ html
       padding: 6px;
       background: linear-gradient(155deg, rgba(32, 38, 52, 0.96) 0%, rgba(12, 15, 22, 0.98) 100%);
       border: 1px solid var(--border-strong);
-      box-shadow: var(--rim-top);
+      box-shadow: var(--rim-bright);
     }
     .pie-center-label {
       font-size: 8.5px;
@@ -407,7 +408,7 @@ html
       border-radius: var(--radius-sm);
       background: var(--glass-card);
       border: 1px solid var(--border-soft);
-      box-shadow: var(--rim-soft);
+      box-shadow: var(--rim-top);
       cursor: pointer;
       touch-action: manipulation;
       transition: transform 120ms ease, opacity 120ms ease;
@@ -451,7 +452,7 @@ html
       margin-left: 3px;
     }
 
-    /* Side-by-Side Wallet Cards */
+    /* Dual Wallet Cards */
     .wallet-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -483,7 +484,7 @@ html
       letter-spacing: 0.04em;
     }
     .wallet-badge.online { color: var(--sky); }
-    .wallet-badge.offline { color: var(--amber); }
+    .wallet-badge.offline { color: var(--amber-light); }
 
     .wallet-remaining {
       font-size: 19px;
@@ -504,7 +505,7 @@ html
 
     .wallet-sub {
       font-size: 9.5px;
-      color: var(--emerald);
+      color: var(--emerald-light);
       font-weight: 600;
     }
     .wallet-sub.hidden { display: none; }
@@ -520,7 +521,6 @@ html
     .progress-fill {
       height: 100%;
       border-radius: var(--radius-full);
-      transition: width 260ms ease;
     }
 
     /* Action Buttons */
@@ -546,16 +546,14 @@ html
       background: var(--glass-elevated);
       color: var(--text-primary);
       border: 1px solid var(--border-strong);
-      box-shadow: var(--rim-top);
+      box-shadow: var(--rim-bright);
     }
-    .action-btn-budget.pulse {
-      border-color: var(--sky);
-    }
+    .action-btn-budget.pulse { border-color: var(--sky); }
     .action-btn-topup {
-      background: linear-gradient(155deg, rgba(52, 211, 153, 0.22) 0%, rgba(16, 185, 129, 0.09) 100%);
+      background: linear-gradient(155deg, rgba(16, 185, 129, 0.24) 0%, rgba(16, 185, 129, 0.09) 100%);
       color: #6ee7b7;
       border: 1px solid rgba(52, 211, 153, 0.38);
-      box-shadow: var(--rim-soft);
+      box-shadow: var(--rim-top);
     }
     .action-btn-topup.locked {
       background: var(--glass-quiet);
@@ -565,7 +563,7 @@ html
       opacity: 0.72;
     }
 
-    /* Bottom Summary Bar */
+    /* Bottom Summary Strip */
     .totals-box {
       background: rgba(255, 255, 255, 0.035);
       border: 1px solid var(--border-soft);
@@ -600,7 +598,7 @@ html
       color: var(--text-primary);
       margin-top: 2px;
     }
-    .total-val.healthy { color: var(--emerald); }
+    .total-val.healthy { color: var(--emerald-light); }
     .total-val.negative { color: var(--rose); }
 
     /* =====================================================================
@@ -638,8 +636,8 @@ html
       font-size: 10.5px;
       font-weight: 700;
       color: #6ee7b7;
-      background: rgba(52, 211, 153, 0.16);
-      border: 1px solid rgba(52, 211, 153, 0.32);
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(52, 211, 153, 0.34);
       padding: 2px 8px;
       border-radius: var(--radius-full);
     }
@@ -653,10 +651,10 @@ html
       font-weight: 700;
       padding: 5.5px 11px;
       border-radius: var(--radius-full);
-      background: linear-gradient(155deg, rgba(52, 211, 153, 0.20) 0%, rgba(16, 185, 129, 0.09) 100%);
+      background: linear-gradient(155deg, rgba(16, 185, 129, 0.22) 0%, rgba(16, 185, 129, 0.09) 100%);
       color: #6ee7b7;
       border: 1px solid rgba(52, 211, 153, 0.36);
-      box-shadow: var(--rim-soft);
+      box-shadow: var(--rim-top);
       transition: transform 120ms ease;
     }
     .mini-topup-btn:active { transform: scale(0.95); }
@@ -681,7 +679,7 @@ html
       border-radius: 13px;
       background: var(--glass-elevated);
       border: 1px solid var(--border-soft);
-      box-shadow: var(--rim-soft);
+      box-shadow: var(--rim-top);
       text-align: left;
       transition: transform 120ms ease;
     }
@@ -715,12 +713,12 @@ html
     .topup-amt {
       font-size: 12.5px;
       font-weight: 800;
-      color: var(--emerald);
+      color: var(--emerald-light);
       flex-shrink: 0;
     }
 
     /* =====================================================================
-       4. CARD-BASED DAILY LOG (NO CONTENT-VISIBILITY, NO CONTAIN)
+       4. CARD-BASED DAILY LOG
        ===================================================================== */
     .log-header-row {
       display: flex;
@@ -757,7 +755,7 @@ html
       border: 1px solid var(--border-hairline);
     }
     .bal-btn.active[data-mode="online"] { color: var(--sky); }
-    .bal-btn.active[data-mode="offline"] { color: var(--amber); }
+    .bal-btn.active[data-mode="offline"] { color: var(--amber-light); }
 
     /* Filter Chips */
     .filter-bar {
@@ -782,7 +780,7 @@ html
       border-radius: var(--radius-full);
       background: var(--glass-card);
       border: 1px solid var(--border-hairline);
-      box-shadow: var(--rim-soft);
+      box-shadow: var(--rim-top);
       color: var(--text-secondary);
       transition: transform 120ms ease;
     }
@@ -793,12 +791,12 @@ html
       border-color: var(--border-strong);
     }
     .filter-chip.active[data-filter="low"] {
-      background: rgba(52, 211, 153, 0.18);
+      background: rgba(16, 185, 129, 0.18);
       border-color: rgba(52, 211, 153, 0.45);
       color: #6ee7b7;
     }
     .filter-chip.active[data-filter="mid"] {
-      background: rgba(251, 191, 36, 0.18);
+      background: rgba(245, 158, 11, 0.18);
       border-color: rgba(251, 191, 36, 0.45);
       color: #fde68a;
     }
@@ -830,14 +828,12 @@ html
       overflow: hidden;
       transition: transform 120ms ease;
     }
-    .day-card:active {
-      transform: scale(0.98);
-    }
+    .day-card:active { transform: scale(0.98); }
 
     .day-card.is-quiet {
       background: var(--glass-quiet);
       border-color: var(--border-soft);
-      box-shadow: var(--rim-soft);
+      box-shadow: none;
     }
 
     .day-card.is-today {
@@ -858,14 +854,14 @@ html
     .day-card.tier-mid::before { background: var(--amber); }
     .day-card.tier-high::before { background: var(--rose-deep); }
 
-    /* Left 44x44 Glass Date Tile */
+    /* Left 44x44 Crystal Date Pill */
     .cal-badge {
       width: 44px;
       height: 44px;
       border-radius: 13px;
       background: var(--glass-elevated);
       border: 1px solid var(--border-hairline);
-      box-shadow: var(--rim-soft);
+      box-shadow: var(--rim-top);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -874,7 +870,7 @@ html
       line-height: 1.05;
     }
     .day-card.is-quiet .cal-badge {
-      background: rgba(255, 255, 255, 0.035);
+      background: rgba(255, 255, 255, 0.03);
       border-color: var(--border-soft);
       box-shadow: none;
     }
@@ -938,12 +934,12 @@ html
       letter-spacing: -0.015em;
     }
     .spend-pill.low {
-      background: rgba(52, 211, 153, 0.16);
+      background: rgba(16, 185, 129, 0.16);
       color: #6ee7b7;
       border: 1px solid rgba(52, 211, 153, 0.36);
     }
     .spend-pill.mid {
-      background: rgba(251, 191, 36, 0.16);
+      background: rgba(245, 158, 11, 0.16);
       color: #fde68a;
       border: 1px solid rgba(251, 191, 36, 0.38);
     }
@@ -953,6 +949,16 @@ html
       border: 1px solid rgba(244, 63, 94, 0.42);
     }
 
+    .count-pill {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border-soft);
+      padding: 2px 7px;
+      border-radius: var(--radius-full);
+    }
+
     .topup-inline-pill {
       display: inline-flex;
       align-items: center;
@@ -960,16 +966,15 @@ html
       font-weight: 700;
       padding: 2.5px 8px;
       border-radius: var(--radius-full);
-      background: rgba(52, 211, 153, 0.18);
+      background: rgba(16, 185, 129, 0.18);
       color: #6ee7b7;
       border: 1px solid rgba(52, 211, 153, 0.38);
     }
 
-    .quiet-dash {
-      font-size: 14px;
-      font-weight: 600;
-      color: rgba(148, 163, 184, 0.32);
-      padding-left: 2px;
+    .tap-hint {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: rgba(148, 163, 184, 0.38);
     }
 
     .wallet-micro-row {
@@ -996,7 +1001,7 @@ html
       border-radius: 50%;
     }
     .micro-dot.online { background: var(--sky); }
-    .micro-dot.offline { background: var(--amber); }
+    .micro-dot.offline { background: var(--amber-light); }
 
     .note-preview {
       font-size: 11px;
@@ -1049,7 +1054,7 @@ html
     }
 
     /* =====================================================================
-       5. FLOATING GLOSSY PILL BUTTON (+ ADD SPEND)
+       5. FLOATING CRYSTAL GLASS PILL (+ ADD SPEND)
        ===================================================================== */
     .fab-wrap {
       position: fixed;
@@ -1071,13 +1076,13 @@ html
       gap: 7px;
       padding: 13px 20px;
       border-radius: var(--radius-full);
-      background: linear-gradient(155deg, #2a3142 0%, #161a24 100%);
+      background: linear-gradient(155deg, #2a3346 0%, #161b26 100%);
       border: 1px solid rgba(255, 255, 255, 0.28);
       color: #ffffff;
       font-size: 13px;
       font-weight: 800;
       letter-spacing: -0.01em;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 20px rgba(0, 0, 0, 0.72);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 8px 20px rgba(0, 0, 0, 0.78);
       transition: transform 120ms ease;
     }
     .fab-btn:active { transform: scale(0.94); }
@@ -1089,21 +1094,20 @@ html
       position: fixed;
       inset: 0;
       z-index: 50;
-      background: rgba(0, 0, 0, 0.76);
+      background: rgba(0, 0, 0, 0.78);
       display: flex;
       align-items: flex-end;
       justify-content: center;
       opacity: 1;
-      visibility: visible;
-      transition: opacity 150ms ease, visibility 150ms ease;
+      transition: opacity 140ms ease;
     }
     .modal-backdrop.centered {
       align-items: center;
       padding: 16px;
     }
     .modal-backdrop.hidden {
+      display: none;
       opacity: 0;
-      visibility: hidden;
       pointer-events: none;
     }
 
@@ -1112,16 +1116,11 @@ html
       max-width: 480px;
       background: var(--glass-solid);
       border-top: 1px solid var(--border-strong);
-      box-shadow: var(--rim-top), 0 -10px 30px rgba(0, 0, 0, 0.80);
+      box-shadow: var(--rim-bright), 0 -10px 30px rgba(0, 0, 0, 0.85);
       border-radius: 26px 26px 0 0;
       padding: 14px 18px 28px;
       max-height: 88vh;
       overflow-y: auto;
-      transform: translateY(0);
-      transition: transform 160ms ease;
-    }
-    .modal-backdrop.hidden .sheet {
-      transform: translateY(20px);
     }
     @media (min-width: 520px) {
       .modal-backdrop { align-items: center; padding: 16px; }
@@ -1160,6 +1159,131 @@ html
       margin-top: 2px;
     }
 
+    /* Day Details Sheet Specifics */
+    .day-summary-strip {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-soft);
+      margin-bottom: 14px;
+    }
+
+    .detail-section-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin: 12px 0 7px;
+    }
+
+    .entry-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    .entry-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 11px;
+      border-radius: 14px;
+      background: var(--glass-elevated);
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--rim-top);
+    }
+
+    .entry-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .wallet-pill {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 7px;
+      border-radius: 7px;
+      flex-shrink: 0;
+    }
+    .wallet-pill.online {
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.34);
+    }
+    .wallet-pill.offline {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.34);
+    }
+    .wallet-pill.topup {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.36);
+    }
+
+    .entry-note {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .entry-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .entry-amt {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-right: 2px;
+    }
+    .entry-amt.emerald { color: var(--emerald-light); }
+
+    .mini-icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-soft);
+      color: var(--text-secondary);
+      transition: transform 120ms ease;
+    }
+    .mini-icon-btn:active { transform: scale(0.92); }
+    .mini-icon-btn.danger { color: var(--rose); }
+
+    .empty-day-box {
+      text-align: center;
+      padding: 20px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px dashed var(--border-hairline);
+      color: var(--text-muted);
+      font-size: 12.5px;
+      margin-bottom: 14px;
+    }
+
+    /* Form Controls */
     .form-stack {
       display: flex;
       flex-direction: column;
@@ -1241,25 +1365,13 @@ html
       border-color: rgba(56, 189, 248, 0.40);
     }
     .mode-btn.active-offline {
-      background: rgba(251, 191, 36, 0.18);
+      background: rgba(245, 158, 11, 0.18);
       color: #fde68a;
       border-color: rgba(251, 191, 36, 0.40);
     }
     .mode-btn.locked {
       opacity: 0.45;
       color: var(--text-muted);
-    }
-
-    .preview-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 9px 12px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--border-soft);
-      font-size: 12px;
-      color: var(--text-secondary);
     }
 
     .primary-btn {
@@ -1278,25 +1390,32 @@ html
       color: #000000;
     }
 
+    .btn-row-equal {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
     .btn-row-2 {
       display: grid;
       grid-template-columns: 1fr 2fr;
       gap: 8px;
     }
     .btn-secondary {
-      padding: 11.5px;
-      border-radius: 13px;
+      width: 100%;
+      padding: 12px 10px;
+      border-radius: 14px;
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid var(--border-hairline);
       color: var(--text-primary);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       transition: transform 120ms ease;
     }
     .btn-secondary:active { transform: scale(0.96); }
     .btn-danger {
-      padding: 11.5px;
-      border-radius: 13px;
+      width: 100%;
+      padding: 12px 10px;
+      border-radius: 14px;
       background: linear-gradient(155deg, #fb7185 0%, #e11d48 100%);
       color: #ffffff;
       font-size: 13px;
@@ -1310,7 +1429,7 @@ html
       max-width: 320px;
       background: var(--glass-solid);
       border: 1px solid var(--border-strong);
-      box-shadow: var(--rim-top), 0 16px 36px rgba(0, 0, 0, 0.85);
+      box-shadow: var(--rim-bright), 0 16px 36px rgba(0, 0, 0, 0.88);
       border-radius: 22px;
       padding: 20px;
       text-align: center;
@@ -1329,19 +1448,18 @@ html
       text-align: center;
       background: #161b26;
       border: 1px solid var(--border-strong);
-      box-shadow: var(--rim-soft), 0 8px 20px rgba(0, 0, 0, 0.78);
+      box-shadow: var(--rim-top), 0 8px 20px rgba(0, 0, 0, 0.80);
       color: var(--text-primary);
       font-size: 12px;
       font-weight: 700;
       padding: 9px 16px;
       border-radius: var(--radius-full);
       opacity: 1;
-      visibility: visible;
-      transition: opacity 140ms ease, visibility 140ms ease;
+      transition: opacity 140ms ease;
     }
     .toast.hidden {
+      display: none;
       opacity: 0;
-      visibility: hidden;
       pointer-events: none;
     }
   </style>
@@ -1387,9 +1505,9 @@ html
             <div id="menuDropdown" class="menu-dropdown hidden">
               <button id="colorLimitsBtn" class="menu-item">Spend Color Limits</button>
               <div class="menu-divider"></div>
-              <button id="exportJsonBtn" class="menu-item">Export JSON Backup</button>
-              <button id="importJsonBtn" class="menu-item">Import JSON Backup</button>
-              <button id="exportCsvBtn" class="menu-item">Export CSV</button>
+              <button id="exportJsonBtn" class="menu-item">Export Backup (JSON)</button>
+              <button id="importJsonBtn" class="menu-item">Import Backup (JSON)</button>
+              <button id="exportCsvBtn" class="menu-item">Export Month CSV</button>
               <div class="menu-divider"></div>
               <button id="clearMonthBtn" class="menu-item danger">Clear Current Month</button>
             </div>
@@ -1417,7 +1535,7 @@ html
         </div>
 
         <div class="summary-collapsible">
-          <!-- Pure SVG Donut Chart + Raised Crystal Centerpiece -->
+          <!-- Pure SVG Donut Chart + Raised Crystal Center Lens -->
           <div class="chart-layout">
             <div class="pie-container">
               <svg id="pieSvg" class="pie-svg" viewBox="0 0 140 140" aria-label="Monthly Budget Chart"></svg>
@@ -1475,7 +1593,7 @@ html
           </div>
         </div>
 
-        <!-- Bottom Summary Bar -->
+        <!-- Bottom Summary Strip -->
         <div class="totals-box">
           <div class="totals-grid tabular-nums">
             <div class="total-cell">
@@ -1532,11 +1650,10 @@ html
       </div>
 
       <div id="spendFilterBar" class="filter-bar"></div>
-
       <div id="dayCardsContainer" class="day-cards-list"></div>
     </main>
 
-    <!-- 5. FLOATING GLOSSY PILL (+ ADD SPEND) -->
+    <!-- 5. FLOATING CRYSTAL GLASS PILL (+ ADD SPEND) -->
     <div class="fab-wrap">
       <button id="quickAddBtn" class="fab-btn">
         <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
@@ -1548,14 +1665,37 @@ html
 
   </div>
 
-  <!-- MODAL 1: ADD / EDIT DAILY SPEND -->
+  <!-- MODAL 1: DAY DETAILS BOTTOM SHEET (SHOWS ALL INDIVIDUAL ENTRIES & TOP-UPS FOR A DATE) -->
+  <div id="dayDetailsBackdrop" class="modal-backdrop hidden">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <div>
+          <h2 id="dayDetailsTitle" class="sheet-title">15 Tue, Dec 2026</h2>
+          <p id="dayDetailsSub" class="sheet-sub">All entries logged on this day</p>
+        </div>
+        <button id="closeDayDetailsBtn" class="circle-glass-btn" aria-label="Close">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="daySummaryStrip" class="day-summary-strip"></div>
+      <div id="dayDetailsBody"></div>
+
+      <button type="button" id="addSpendToDayBtn" class="primary-btn">+ Add Spend to This Day</button>
+    </div>
+  </div>
+
+  <!-- MODAL 2: ADD / EDIT INDIVIDUAL SPEND ENTRY -->
   <div id="spendModalBackdrop" class="modal-backdrop hidden">
     <div class="sheet">
       <div class="sheet-handle"></div>
       <div class="sheet-header">
         <div>
-          <h2 id="spendModalTitle" class="sheet-title">Daily Spend</h2>
-          <p id="spendModalSub" class="sheet-sub">Log UPI &amp; Cash expenses</p>
+          <h2 id="spendModalTitle" class="sheet-title">Add Spend</h2>
+          <p id="spendModalSub" class="sheet-sub">Log an individual UPI or Cash expense</p>
         </div>
         <button id="closeSpendModalBtn" class="circle-glass-btn" aria-label="Close">
           <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
@@ -1570,42 +1710,43 @@ html
           <select id="spendDateSelect" class="field-input" aria-label="Select Date"></select>
         </div>
 
+        <div>
+          <div class="form-label-row"><span>Wallet</span></div>
+          <div class="mode-switch">
+            <button type="button" id="spendWalletOnlineBtn" class="mode-btn active-online">
+              <span class="dot" style="background: var(--sky);"></span>
+              Online (UPI)
+            </button>
+            <button type="button" id="spendWalletOfflineBtn" class="mode-btn">
+              <span class="dot" style="background: var(--amber);"></span>
+              Offline (Cash)
+            </button>
+          </div>
+        </div>
+
         <div class="input-grid-2">
           <div>
-            <div class="form-label-row"><span style="color: var(--sky);">Online (UPI)</span></div>
+            <div class="form-label-row"><span>Amount</span></div>
             <div class="input-wrap">
               <span class="input-prefix">₹</span>
-              <input type="number" id="spendOnlineInput" class="field-input has-prefix tabular-nums" inputmode="decimal" step="any" min="0" placeholder="0" />
+              <input type="number" id="spendAmountInput" class="field-input has-prefix tabular-nums" inputmode="decimal" step="any" min="0" required placeholder="0" />
             </div>
           </div>
           <div>
-            <div class="form-label-row"><span style="color: var(--amber);">Offline (Cash)</span></div>
-            <div class="input-wrap">
-              <span class="input-prefix">₹</span>
-              <input type="number" id="spendOfflineInput" class="field-input has-prefix tabular-nums" inputmode="decimal" step="any" min="0" placeholder="0" />
-            </div>
+            <div class="form-label-row"><span>Note / Item</span></div>
+            <input type="text" id="spendNoteInput" class="field-input" maxlength="36" placeholder="Tea, Lunch, Auto..." />
           </div>
         </div>
 
-        <div>
-          <div class="form-label-row"><span>Note (Optional)</span></div>
-          <input type="text" id="spendNoteInput" class="field-input" maxlength="40" placeholder="e.g. Tea, Auto, Groceries" />
-        </div>
-
-        <div class="preview-bar">
-          <span>Day Total Preview</span>
-          <span id="spendPreviewPill" class="tabular-nums" style="font-weight:700; color:var(--text-muted);">₹0</span>
-        </div>
-
-        <div class="btn-row-2">
-          <button type="button" id="clearDaySpendBtn" class="btn-secondary">Clear Day</button>
+        <div id="spendSubmitWrap" class="btn-row-equal">
+          <button type="button" id="saveAndAddAnotherBtn" class="btn-secondary">Save &amp; Add Another</button>
           <button type="submit" class="primary-btn">Save Spend</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MODAL 2: SET MONTHLY BUDGET -->
+  <!-- MODAL 3: SET MONTHLY BUDGET -->
   <div id="budgetModalBackdrop" class="modal-backdrop hidden">
     <div class="sheet">
       <div class="sheet-handle"></div>
@@ -1635,7 +1776,7 @@ html
 
         <div>
           <div class="form-label-row">
-            <span style="color: var(--amber);">Offline (Cash) Base Budget</span>
+            <span style="color: var(--amber-light);">Offline (Cash) Base Budget</span>
             <span id="currentOfflineBudgetHint" class="tabular-nums">Current: ₹0</span>
           </div>
           <div class="input-wrap">
@@ -1649,7 +1790,7 @@ html
     </div>
   </div>
 
-  <!-- MODAL 3: ADD / EDIT MID-MONTH TOP-UP -->
+  <!-- MODAL 4: ADD / EDIT MID-MONTH TOP-UP -->
   <div id="topupModalBackdrop" class="modal-backdrop hidden">
     <div class="sheet">
       <div class="sheet-handle"></div>
@@ -1706,7 +1847,7 @@ html
     </div>
   </div>
 
-  <!-- MODAL 4: SPEND COLOR LIMITS -->
+  <!-- MODAL 5: SPEND COLOR LIMITS -->
   <div id="limitsModalBackdrop" class="modal-backdrop hidden">
     <div class="sheet">
       <div class="sheet-handle"></div>
@@ -1724,7 +1865,7 @@ html
 
       <form id="limitsForm" class="form-stack">
         <div>
-          <div class="form-label-row"><span style="color: var(--emerald);">Green (Low Spend) max ₹</span></div>
+          <div class="form-label-row"><span style="color: var(--emerald-light);">Green (Low Spend) max ₹</span></div>
           <div class="input-wrap">
             <span class="input-prefix">₹</span>
             <input type="number" id="lowLimitInput" class="field-input has-prefix tabular-nums" inputmode="numeric" min="1" required />
@@ -1732,7 +1873,7 @@ html
         </div>
 
         <div>
-          <div class="form-label-row"><span style="color: var(--amber);">Amber (Moderate) max ₹</span></div>
+          <div class="form-label-row"><span style="color: var(--amber-light);">Amber (Moderate) max ₹</span></div>
           <div class="input-wrap">
             <span class="input-prefix">₹</span>
             <input type="number" id="highLimitInput" class="field-input has-prefix tabular-nums" inputmode="numeric" min="2" required />
@@ -1744,7 +1885,7 @@ html
     </div>
   </div>
 
-  <!-- MODAL 5: CUSTOM CONFIRMATION -->
+  <!-- MODAL 6: CUSTOM CONFIRMATION -->
   <div id="confirmModalBackdrop" class="modal-backdrop centered hidden">
     <div class="confirm-box">
       <div id="confirmTitle" class="confirm-title">Clear Month?</div>
@@ -1766,11 +1907,12 @@ html
       // =====================================================================
       // CONSTANTS & STORAGE KEYS
       // =====================================================================
-      const STORAGE_KEY = 'oled_budget_v5';
+      const STORAGE_KEY = 'oled_budget_v6';
       const LEGACY_KEYS = [
-        'oled_budget_v4', 'oled_budget_v3', 'oled_budget_v2', 'oled_budget_v1',
+        'oled_budget_v5', 'oled_budget_v4', 'oled_budget_v3', 'oled_budget_v2', 'oled_budget_v1',
         'oled_budget_tracker_v4', 'oled_budget_tracker_v3', 'oled_budget_tracker_v2',
-        'oled_monthly_budget_tracker_v1', 'budget_tracker_data', 'my_budget_data'
+        'oled_monthly_budget_tracker_v1', 'oledBudgetTracker', 'budgetTrackerData',
+        'budget_tracker_data', 'my_budget_data'
       ];
       const MONTH_NAMES = [
         'January', 'February', 'March', 'April', 'May', 'June',
@@ -1779,6 +1921,8 @@ html
       const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
       const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
       const LOCK_SVG = '<svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>';
+      const EDIT_SVG = '<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 3.487a2.1 2.1 0 112.97 2.97L7.5 18.79l-4 1 1-4 12.362-12.303z"/></svg>';
+      const TRASH_SVG = '<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 7h12M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2m-7 4v6m4-6v6m4-10v12a2 2 0 01-2 2H8a2 2 0 01-2-2V7"/></svg>';
 
       // =====================================================================
       // APP STATE
@@ -1795,9 +1939,15 @@ html
       let summaryCollapsed = false;
       let topupCardCollapsed = false;
 
-      let activeSpendDay = 1;
-      let topupType = 'online';
+      let activeDetailsDay = 1;
+      let spendWallet = 'online';
+      let editingEntryCtx = null;     // { day: number, id: string } | null
+      let returnToDetailsAfterSpend = false;
+
+      let topupWallet = 'online';
       let editingTopupId = null;
+      let returnToDetailsAfterTopup = false;
+
       let pendingConfirmCallback = null;
       let toastTimer = null;
 
@@ -1864,18 +2014,27 @@ html
       const dayCardsContainer = document.getElementById('dayCardsContainer');
       const quickAddBtn = document.getElementById('quickAddBtn');
 
-      // Spend Modal
+      // Day Details Modal
+      const dayDetailsBackdrop = document.getElementById('dayDetailsBackdrop');
+      const dayDetailsTitle = document.getElementById('dayDetailsTitle');
+      const dayDetailsSub = document.getElementById('dayDetailsSub');
+      const closeDayDetailsBtn = document.getElementById('closeDayDetailsBtn');
+      const daySummaryStrip = document.getElementById('daySummaryStrip');
+      const dayDetailsBody = document.getElementById('dayDetailsBody');
+      const addSpendToDayBtn = document.getElementById('addSpendToDayBtn');
+
+      // Add/Edit Spend Modal
       const spendModalBackdrop = document.getElementById('spendModalBackdrop');
       const spendModalTitle = document.getElementById('spendModalTitle');
       const spendModalSub = document.getElementById('spendModalSub');
       const closeSpendModalBtn = document.getElementById('closeSpendModalBtn');
       const spendForm = document.getElementById('spendForm');
       const spendDateSelect = document.getElementById('spendDateSelect');
-      const spendOnlineInput = document.getElementById('spendOnlineInput');
-      const spendOfflineInput = document.getElementById('spendOfflineInput');
+      const spendWalletOnlineBtn = document.getElementById('spendWalletOnlineBtn');
+      const spendWalletOfflineBtn = document.getElementById('spendWalletOfflineBtn');
+      const spendAmountInput = document.getElementById('spendAmountInput');
       const spendNoteInput = document.getElementById('spendNoteInput');
-      const spendPreviewPill = document.getElementById('spendPreviewPill');
-      const clearDaySpendBtn = document.getElementById('clearDaySpendBtn');
+      const spendSubmitWrap = document.getElementById('spendSubmitWrap');
 
       // Budget Modal
       const budgetModalBackdrop = document.getElementById('budgetModalBackdrop');
@@ -1918,68 +2077,82 @@ html
       const toastEl = document.getElementById('toast');
 
       // =====================================================================
-      // BULLETPROOF STORAGE & LEGACY MIGRATION
+      // STORAGE & AUTOMATIC MIGRATION (v1..v5 -> v6 MULTI-ENTRY ARRAY)
       // =====================================================================
       function safeNum(val) {
         const n = Number(val);
         return (Number.isFinite(n) && n > 0) ? n : 0;
       }
 
+      function makeId(prefix) {
+        return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      }
+
       function normalizeMonth(m) {
         const safe = (m && typeof m === 'object') ? m : {};
-        const cleanDays = {};
+        const cleanEntries = {};
 
-        // Migrate v5 `days` format: { "1": { online, offline, note } }
-        if (safe.days && typeof safe.days === 'object') {
-          Object.keys(safe.days).forEach(k => {
-            const d = safe.days[k];
-            if (d && typeof d === 'object') {
-              const on = safeNum(d.online);
-              const off = safeNum(d.offline);
-              const note = typeof d.note === 'string' ? d.note.trim() : '';
-              if (on > 0 || off > 0 || note) {
-                cleanDays[String(k)] = { online: on, offline: off, note };
-              }
-            }
-          });
-        }
-
-        // Migrate legacy `entries` array-per-day format: { "1": [{ type, amount, note }] }
+        // 1. Load existing `entries` arrays (v6 and older array-based versions)
         if (safe.entries && typeof safe.entries === 'object') {
           Object.keys(safe.entries).forEach(k => {
             const list = safe.entries[k];
-            if (Array.isArray(list) && list.length > 0 && !cleanDays[String(k)]) {
-              let on = 0, off = 0;
-              const notes = [];
-              list.forEach(item => {
+            if (Array.isArray(list)) {
+              const items = [];
+              list.forEach((item, idx) => {
                 if (item && typeof item === 'object') {
                   const amt = safeNum(item.amount);
-                  if (item.type === 'online') on += amt;
-                  else off += amt;
-                  if (typeof item.note === 'string' && item.note.trim()) {
-                    notes.push(item.note.trim());
+                  if (amt > 0) {
+                    const w = (item.wallet === 'offline' || item.type === 'offline') ? 'offline' : 'online';
+                    items.push({
+                      id: typeof item.id === 'string' && item.id ? item.id : makeId(`sp${idx}`),
+                      wallet: w,
+                      amount: amt,
+                      note: typeof item.note === 'string' ? item.note.trim() : '',
+                      createdAt: Number(item.createdAt) || Date.now()
+                    });
                   }
                 }
               });
-              if (on > 0 || off > 0 || notes.length) {
-                cleanDays[String(k)] = { online: on, offline: off, note: notes.join(' · ') };
-              }
+              if (items.length > 0) cleanEntries[String(k)] = items;
             }
           });
         }
 
+        // 2. Migrate v5 `days` format: { "1": { online, offline, note } } -> separate entries
+        if (safe.days && typeof safe.days === 'object') {
+          Object.keys(safe.days).forEach(k => {
+            const d = safe.days[k];
+            if (d && typeof d === 'object' && !cleanEntries[String(k)]) {
+              const on = safeNum(d.online);
+              const off = safeNum(d.offline);
+              const note = typeof d.note === 'string' ? d.note.trim() : '';
+              const migrated = [];
+              if (on > 0) {
+                migrated.push({ id: makeId('mig-on'), wallet: 'online', amount: on, note, createdAt: Date.now() });
+              }
+              if (off > 0) {
+                migrated.push({ id: makeId('mig-off'), wallet: 'offline', amount: off, note: on > 0 ? '' : note, createdAt: Date.now() + 1 });
+              }
+              if (migrated.length > 0) cleanEntries[String(k)] = migrated;
+            }
+          });
+        }
+
+        // 3. Normalize Top-Ups
         const cleanTopups = [];
         if (Array.isArray(safe.topups)) {
           safe.topups.forEach((t, idx) => {
             if (t && typeof t === 'object') {
               const amt = safeNum(t.amount);
               if (amt > 0) {
+                const w = (t.wallet === 'offline' || t.type === 'offline') ? 'offline' : 'online';
                 cleanTopups.push({
-                  id: typeof t.id === 'string' && t.id ? t.id : `tu-${Date.now()}-${idx}`,
+                  id: typeof t.id === 'string' && t.id ? t.id : makeId(`tu${idx}`),
                   day: Math.min(31, Math.max(1, parseInt(t.day, 10) || 1)),
-                  type: t.type === 'offline' ? 'offline' : 'online',
+                  wallet: w,
                   amount: amt,
-                  note: typeof t.note === 'string' ? t.note.trim() : ''
+                  note: typeof t.note === 'string' ? t.note.trim() : '',
+                  createdAt: Number(t.createdAt) || Date.now()
                 });
               }
             }
@@ -1989,7 +2162,7 @@ html
         return {
           onlineBudget: safeNum(safe.onlineBudget),
           offlineBudget: safeNum(safe.offlineBudget),
-          days: cleanDays,
+          entries: cleanEntries,
           topups: cleanTopups
         };
       }
@@ -2003,21 +2176,22 @@ html
               months[k] = normalizeMonth(parsed.months[k]);
             }
           });
-          const low = Math.max(1, parseInt(parsed.settings && parsed.settings.lowLimit, 10) || 25);
-          const high = Math.max(low + 1, parseInt(parsed.settings && parsed.settings.highLimit, 10) || 60);
-          return { months, settings: { lowLimit: low, highLimit: high } };
+          const rawSettings = parsed.settings || {};
+          const low = Math.max(1, parseInt(rawSettings.greenMax || rawSettings.lowLimit, 10) || 25);
+          const high = Math.max(low + 1, parseInt(rawSettings.amberMax || rawSettings.highLimit, 10) || 60);
+          return { months, settings: { greenMax: low, amberMax: high } };
         }
         const monthKeys = Object.keys(parsed).filter(k => /^\d{4}-\d{2}$/.test(k));
         if (monthKeys.length > 0) {
           const months = {};
           monthKeys.forEach(k => { months[k] = normalizeMonth(parsed[k]); });
-          return { months, settings: { lowLimit: 25, highLimit: 60 } };
+          return { months, settings: { greenMax: 25, amberMax: 60 } };
         }
         return null;
       }
 
       function loadAppData() {
-        const fallback = { months: {}, settings: { lowLimit: 25, highLimit: 60 } };
+        const fallback = { months: {}, settings: { greenMax: 25, amberMax: 60 } };
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
@@ -2033,12 +2207,10 @@ html
                   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
                   return state;
                 }
-              } catch (e) { /* skip corrupted legacy key */ }
+              } catch (e) { /* skip malformed legacy key */ }
             }
           }
-        } catch (e) {
-          // Safe fallback if storage is blocked or corrupted
-        }
+        } catch (e) { /* safe fallback */ }
         return fallback;
       }
 
@@ -2073,8 +2245,8 @@ html
         return data.onlineBudget > 0 || data.offlineBudget > 0;
       }
 
-      function hasWalletBaseBudget(type, data = getMonthData()) {
-        return type === 'online' ? data.onlineBudget > 0 : data.offlineBudget > 0;
+      function hasWalletBaseBudget(wallet, data = getMonthData()) {
+        return wallet === 'online' ? data.onlineBudget > 0 : data.offlineBudget > 0;
       }
 
       function getDefaultTopupWallet(data = getMonthData()) {
@@ -2085,8 +2257,8 @@ html
 
       function getSpendTier(amount) {
         if (amount <= 0) return 'none';
-        if (amount <= appData.settings.lowLimit) return 'low';
-        if (amount <= appData.settings.highLimit) return 'mid';
+        if (amount <= appData.settings.greenMax) return 'low';
+        if (amount <= appData.settings.amberMax) return 'mid';
         return 'high';
       }
 
@@ -2114,7 +2286,7 @@ html
         toastEl.textContent = msg;
         toastEl.classList.remove('hidden');
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2300);
+        toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2200);
       }
 
       function handleLockedTopupTap() {
@@ -2144,17 +2316,19 @@ html
         let onlineSpent = 0;
         let offlineSpent = 0;
 
-        Object.values(data.days).forEach(d => {
-          if (d) {
-            onlineSpent += safeNum(d.online);
-            offlineSpent += safeNum(d.offline);
+        Object.values(data.entries).forEach(list => {
+          if (Array.isArray(list)) {
+            list.forEach(item => {
+              if (item.wallet === 'online') onlineSpent += safeNum(item.amount);
+              else offlineSpent += safeNum(item.amount);
+            });
           }
         });
 
         let onlineTopup = 0;
         let offlineTopup = 0;
         data.topups.forEach(t => {
-          if (t.type === 'online') onlineTopup += safeNum(t.amount);
+          if (t.wallet === 'online') onlineTopup += safeNum(t.amount);
           else offlineTopup += safeNum(t.amount);
         });
 
@@ -2180,7 +2354,7 @@ html
       }
 
       // =====================================================================
-      // PURE SVG DONUT CHART (NO BLUR FILTERS)
+      // PURE SVG DONUT CHART
       // =====================================================================
       function polarToCartesian(cx, cy, r, angleDeg) {
         const rad = (angleDeg - 90) * Math.PI / 180;
@@ -2227,17 +2401,17 @@ html
           const over = totals.totalLeft < 0 ? Math.abs(totals.totalLeft) : 0;
           slices = [
             { id: 'online', label: 'Online (UPI)', value: totals.onlineSpent, fill: 'url(#gOnline)', dot: '#38bdf8' },
-            { id: 'offline', label: 'Offline (Cash)', value: totals.offlineSpent, fill: 'url(#gOffline)', dot: '#fbbf24' }
+            { id: 'offline', label: 'Offline (Cash)', value: totals.offlineSpent, fill: 'url(#gOffline)', dot: '#f59e0b' }
           ];
           if (over > 0) {
             slices.push({ id: 'over', label: 'Over Budget', value: over, fill: 'url(#gOver)', dot: '#f43f5e' });
           } else {
-            slices.push({ id: 'remaining', label: 'Remaining', value: remaining, fill: 'url(#gRemain)', dot: '#34d399' });
+            slices.push({ id: 'remaining', label: 'Remaining', value: remaining, fill: 'url(#gRemain)', dot: '#10b981' });
           }
         } else {
           slices = [
             { id: 'online', label: 'Online (UPI)', value: totals.onlineSpent, fill: 'url(#gOnline)', dot: '#38bdf8' },
-            { id: 'offline', label: 'Offline (Cash)', value: totals.offlineSpent, fill: 'url(#gOffline)', dot: '#fbbf24' }
+            { id: 'offline', label: 'Offline (Cash)', value: totals.offlineSpent, fill: 'url(#gOffline)', dot: '#f59e0b' }
           ];
         }
 
@@ -2318,7 +2492,7 @@ html
           topupTotalPill.classList.add('hidden');
         }
 
-        const sorted = [...data.topups].sort((a, b) => a.day - b.day);
+        const sorted = [...data.topups].sort((a, b) => a.day - b.day || a.createdAt - b.createdAt);
         if (!sorted.length) {
           topupHistoryBody.innerHTML = `<div class="topup-empty">${unlocked ? 'No mid-month top-ups recorded yet.' : 'Set your monthly budget first to record mid-month top-ups.'}</div>`;
           return;
@@ -2328,7 +2502,7 @@ html
         listEl.className = 'topup-list';
         sorted.forEach(t => {
           const dName = DAY_NAMES[new Date(currentYear, currentMonth, t.day).getDay()];
-          const isOnline = t.type === 'online';
+          const isOnline = t.wallet === 'online';
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'topup-row';
@@ -2360,7 +2534,7 @@ html
 
         // 1. Header
         monthYearLabel.textContent = `${MONTH_NAMES[currentMonth]} ${currentYear}`;
-        headerSubtitle.textContent = isCurrentMonth ? 'Current Month · Tap any day' : 'Tap any day card to log';
+        headerSubtitle.textContent = isCurrentMonth ? 'Current Month · Tap any day' : 'Tap any day to view or add';
         todayPillBtn.classList.toggle('hidden', isCurrentMonth);
 
         // 2. Pie Chart
@@ -2399,7 +2573,7 @@ html
         addTopupActionBtn.classList.toggle('locked', !unlocked);
         summaryTopupIcon.innerHTML = unlocked ? '' : LOCK_SVG;
 
-        // 4. Bottom Summary Bar
+        // 4. Bottom Summary Strip
         totalBudgetVal.textContent = formatINR(totals.totalBudget);
         totalSpentVal.textContent = formatINR(totals.totalSpent);
         totalLeftVal.textContent = formatINR(totals.totalLeft);
@@ -2411,7 +2585,7 @@ html
         // 5. Top-Ups Card
         renderTopupHistory(data, totals, unlocked);
 
-        // 6. Build Daily Log Cards with DocumentFragment
+        // 6. Daily Log Cards (DocumentFragment)
         const topupsByDay = {};
         data.topups.forEach(t => {
           const k = String(t.day);
@@ -2432,16 +2606,20 @@ html
           const dayName = DAY_NAMES[new Date(currentYear, currentMonth, d).getDay()].toUpperCase();
           const isToday = isCurrentMonth && d === todayDate;
 
-          const dayRec = data.days[dayKey] || { online: 0, offline: 0, note: '' };
-          const dayOnlineSpend = safeNum(dayRec.online);
-          const dayOfflineSpend = safeNum(dayRec.offline);
+          const dayEntries = data.entries[dayKey] || [];
+          let dayOnlineSpend = 0, dayOfflineSpend = 0;
+          const notes = [];
+          dayEntries.forEach(item => {
+            if (item.wallet === 'online') dayOnlineSpend += item.amount;
+            else dayOfflineSpend += item.amount;
+            if (item.note) notes.push(item.note);
+          });
           const dayTotalSpend = dayOnlineSpend + dayOfflineSpend;
-          const dayNote = dayRec.note || '';
 
           const dayTopups = topupsByDay[dayKey] || [];
           let dayOnlineTopup = 0, dayOfflineTopup = 0;
           dayTopups.forEach(t => {
-            if (t.type === 'online') dayOnlineTopup += t.amount;
+            if (t.wallet === 'online') dayOnlineTopup += t.amount;
             else dayOfflineTopup += t.amount;
           });
           const dayTotalTopup = dayOnlineTopup + dayOfflineTopup;
@@ -2467,8 +2645,9 @@ html
           const topParts = [];
           if (isToday) topParts.push('<span class="today-tag">TODAY</span>');
           if (dayTotalSpend > 0) topParts.push(`<span class="spend-pill ${tier} tabular-nums">${formatINR(dayTotalSpend)}</span>`);
-          if (dayTotalTopup > 0) topParts.push(`<span class="topup-inline-pill tabular-nums">+${formatINR(dayTotalTopup)}</span>`);
-          if (!hasActivity) topParts.push('<span class="quiet-dash">—</span>');
+          if (dayEntries.length > 1) topParts.push(`<span class="count-pill tabular-nums">${dayEntries.length} items</span>`);
+          if (dayTotalTopup > 0) topParts.push(`<span class="topup-inline-pill tabular-nums">+${formatINR(dayTotalTopup)} Top-Up</span>`);
+          if (!hasActivity) topParts.push('<span class="tap-hint">Tap to add</span>');
 
           let microHtml = '';
           if (dayOnlineSpend > 0 || dayOfflineSpend > 0) {
@@ -2478,7 +2657,7 @@ html
             microHtml = `<div class="wallet-micro-row">${chips.join('')}</div>`;
           }
 
-          const noteHtml = dayNote ? `<div class="note-preview">${escapeHtml(dayNote)}</div>` : '';
+          const noteHtml = notes.length ? `<div class="note-preview">${escapeHtml(notes.join(' · '))}</div>` : '';
 
           const card = document.createElement('button');
           card.type = 'button';
@@ -2517,65 +2696,249 @@ html
         dayCardsContainer.replaceChildren(frag);
 
         // Render Filter Bar
-        const lowLim = appData.settings.lowLimit;
-        const highLim = appData.settings.highLimit;
+        const gMax = appData.settings.greenMax;
+        const aMax = appData.settings.amberMax;
         spendFilterBar.innerHTML = `
           <button type="button" class="filter-chip ${spendFilter === 'all' ? 'active' : ''}" data-filter="all">All</button>
           <button type="button" class="filter-chip tabular-nums ${spendFilter === 'logged' ? 'active' : ''}" data-filter="logged">Logged (${loggedCount})</button>
-          <button type="button" class="filter-chip tabular-nums ${spendFilter === 'low' ? 'active' : ''}" data-filter="low">🟢 ≤₹${lowLim} (${lowCount})</button>
-          <button type="button" class="filter-chip tabular-nums ${spendFilter === 'mid' ? 'active' : ''}" data-filter="mid">🟡 ₹${lowLim + 1}–${highLim} (${midCount})</button>
-          <button type="button" class="filter-chip tabular-nums ${spendFilter === 'high' ? 'active' : ''}" data-filter="high">🔴 &gt;₹${highLim} (${highCount})</button>
+          <button type="button" class="filter-chip tabular-nums ${spendFilter === 'low' ? 'active' : ''}" data-filter="low">🟢 ≤₹${gMax} (${lowCount})</button>
+          <button type="button" class="filter-chip tabular-nums ${spendFilter === 'mid' ? 'active' : ''}" data-filter="mid">🟡 ₹${gMax + 1}–${aMax} (${midCount})</button>
+          <button type="button" class="filter-chip tabular-nums ${spendFilter === 'high' ? 'active' : ''}" data-filter="high">🔴 &gt;₹${aMax} (${highCount})</button>
         `;
       }
 
       // =====================================================================
-      // MODAL 1: DAILY SPEND MODAL
+      // MODAL 1: DAY DETAILS BOTTOM SHEET
       // =====================================================================
-      function updateSpendPreview() {
-        const on = safeNum(spendOnlineInput.value);
-        const off = safeNum(spendOfflineInput.value);
-        const total = on + off;
-        const tier = getSpendTier(total);
-        if (total <= 0) {
-          spendPreviewPill.className = 'tabular-nums';
-          spendPreviewPill.style.color = 'var(--text-muted)';
-          spendPreviewPill.textContent = '₹0';
-        } else {
-          const label = tier === 'low' ? 'Low' : (tier === 'mid' ? 'Moderate' : 'High');
-          spendPreviewPill.style.color = '';
-          spendPreviewPill.className = `spend-pill ${tier} tabular-nums`;
-          spendPreviewPill.textContent = `${formatINR(total)} · ${label}`;
-        }
-      }
-
-      function loadDayIntoSpendModal(day) {
-        activeSpendDay = day;
+      function renderDayDetailsContent(day) {
+        const data = getMonthData();
+        const dayKey = String(day);
         const dName = DAY_NAMES[new Date(currentYear, currentMonth, day).getDay()];
-        spendModalTitle.textContent = `${day} ${SHORT_MONTHS[currentMonth]} · ${dName}`;
-        spendModalSub.textContent = `${MONTH_NAMES[currentMonth]} ${currentYear}`;
-        const rec = getMonthData().days[String(day)] || { online: 0, offline: 0, note: '' };
-        spendOnlineInput.value = rec.online > 0 ? rec.online : '';
-        spendOfflineInput.value = rec.offline > 0 ? rec.offline : '';
-        spendNoteInput.value = rec.note || '';
-        updateSpendPreview();
+        dayDetailsTitle.textContent = `${day} ${dName}, ${SHORT_MONTHS[currentMonth]} ${currentYear}`;
+
+        const entries = data.entries[dayKey] || [];
+        const dayTopups = data.topups.filter(t => t.day === day);
+
+        let onTotal = 0, offTotal = 0;
+        entries.forEach(item => {
+          if (item.wallet === 'online') onTotal += item.amount;
+          else offTotal += item.amount;
+        });
+        const dayTotal = onTotal + offTotal;
+        const tier = getSpendTier(dayTotal);
+
+        dayDetailsSub.textContent = entries.length === 0
+          ? 'No expenses logged yet'
+          : `${entries.length} ${entries.length === 1 ? 'expense' : 'expenses'} logged`;
+
+        // Summary Strip
+        const pills = [];
+        if (dayTotal > 0) {
+          pills.push(`<span class="spend-pill ${tier} tabular-nums">Total ${formatINR(dayTotal)}</span>`);
+        } else {
+          pills.push(`<span class="micro-chip tabular-nums">Total ₹0</span>`);
+        }
+        pills.push(`<span class="micro-chip tabular-nums"><span class="micro-dot online"></span>UPI ${formatINR(onTotal)}</span>`);
+        pills.push(`<span class="micro-chip tabular-nums"><span class="micro-dot offline"></span>Cash ${formatINR(offTotal)}</span>`);
+        daySummaryStrip.innerHTML = pills.join('');
+
+        // Body: Entries + Top-Ups
+        const frag = document.createDocumentFragment();
+
+        if (entries.length === 0 && dayTopups.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-day-box';
+          empty.textContent = 'No UPI or Cash entries for this date yet. Tap below to add your first spend.';
+          frag.appendChild(empty);
+        } else {
+          if (entries.length > 0) {
+            const lbl = document.createElement('div');
+            lbl.className = 'detail-section-label';
+            lbl.textContent = `Expenses (${entries.length})`;
+            frag.appendChild(lbl);
+
+            const list = document.createElement('div');
+            list.className = 'entry-list';
+            entries.forEach(item => {
+              const row = document.createElement('div');
+              row.className = 'entry-item';
+              const isOnline = item.wallet === 'online';
+              row.innerHTML = `
+                <div class="entry-left">
+                  <span class="wallet-pill ${isOnline ? 'online' : 'offline'}">${isOnline ? 'UPI' : 'Cash'}</span>
+                  <span class="entry-note">${escapeHtml(item.note || 'Spend')}</span>
+                </div>
+                <div class="entry-right">
+                  <span class="entry-amt tabular-nums">${formatINR(item.amount)}</span>
+                  <button type="button" class="mini-icon-btn" data-edit-entry-id="${item.id}" aria-label="Edit">${EDIT_SVG}</button>
+                  <button type="button" class="mini-icon-btn danger" data-del-entry-id="${item.id}" aria-label="Delete">${TRASH_SVG}</button>
+                </div>
+              `;
+              list.appendChild(row);
+            });
+            frag.appendChild(list);
+          }
+
+          if (dayTopups.length > 0) {
+            const lbl = document.createElement('div');
+            lbl.className = 'detail-section-label';
+            lbl.textContent = `Top-Ups (${dayTopups.length})`;
+            frag.appendChild(lbl);
+
+            const list = document.createElement('div');
+            list.className = 'entry-list';
+            dayTopups.forEach(t => {
+              const row = document.createElement('div');
+              row.className = 'entry-item';
+              const wLabel = t.wallet === 'online' ? 'Online' : 'Offline';
+              row.innerHTML = `
+                <div class="entry-left">
+                  <span class="wallet-pill topup">Top-Up</span>
+                  <span class="entry-note">${wLabel}${t.note ? ' · ' + escapeHtml(t.note) : ''}</span>
+                </div>
+                <div class="entry-right">
+                  <span class="entry-amt emerald tabular-nums">+${formatINR(t.amount)}</span>
+                  <button type="button" class="mini-icon-btn" data-edit-day-topup-id="${t.id}" aria-label="Edit">${EDIT_SVG}</button>
+                  <button type="button" class="mini-icon-btn danger" data-del-day-topup-id="${t.id}" aria-label="Delete">${TRASH_SVG}</button>
+                </div>
+              `;
+              list.appendChild(row);
+            });
+            frag.appendChild(list);
+          }
+        }
+
+        dayDetailsBody.replaceChildren(frag);
       }
 
-      function openSpendModal(day) {
+      function openDayDetails(day) {
+        const daysInMonth = getDaysInMonth(currentYear, currentMonth);
+        activeDetailsDay = Math.min(Math.max(1, day), daysInMonth);
+        renderDayDetailsContent(activeDetailsDay);
+        dayDetailsBackdrop.classList.remove('hidden');
+      }
+
+      function closeDayDetails() {
+        dayDetailsBackdrop.classList.add('hidden');
+      }
+
+      // =====================================================================
+      // MODAL 2: ADD / EDIT INDIVIDUAL SPEND ENTRY
+      // =====================================================================
+      function setSpendWalletUI(wallet) {
+        spendWallet = wallet;
+        spendWalletOnlineBtn.className = `mode-btn ${wallet === 'online' ? 'active-online' : ''}`;
+        spendWalletOfflineBtn.className = `mode-btn ${wallet === 'offline' ? 'active-offline' : ''}`;
+      }
+
+      function openSpendModal({ day, editEntry = null, fromDetails = false }) {
         const daysInMonth = getDaysInMonth(currentYear, currentMonth);
         const safeDay = Math.min(Math.max(1, day), daysInMonth);
+        returnToDetailsAfterSpend = fromDetails;
+
         populateDateSelect(spendDateSelect, safeDay);
-        loadDayIntoSpendModal(safeDay);
+
+        if (editEntry) {
+          editingEntryCtx = { day: safeDay, id: editEntry.id };
+          spendModalTitle.textContent = 'Edit Spend';
+          spendModalSub.textContent = 'Update this individual expense';
+          setSpendWalletUI(editEntry.wallet);
+          spendAmountInput.value = editEntry.amount;
+          spendNoteInput.value = editEntry.note || '';
+          spendSubmitWrap.className = '';
+          spendSubmitWrap.innerHTML = '<button type="submit" class="primary-btn">Update Spend</button>';
+        } else {
+          editingEntryCtx = null;
+          spendModalTitle.textContent = 'Add Spend';
+          spendModalSub.textContent = 'Appends a new entry without overwriting';
+          setSpendWalletUI(spendWallet);
+          spendAmountInput.value = '';
+          spendNoteInput.value = '';
+          spendSubmitWrap.className = 'btn-row-equal';
+          spendSubmitWrap.innerHTML = `
+            <button type="button" id="saveAndAddAnotherBtn" class="btn-secondary">Save &amp; Add Another</button>
+            <button type="submit" class="primary-btn">Save Spend</button>
+          `;
+          document.getElementById('saveAndAddAnotherBtn').addEventListener('click', () => saveSpendEntry(true));
+        }
+
+        if (fromDetails) closeDayDetails();
         spendModalBackdrop.classList.remove('hidden');
+        setTimeout(() => spendAmountInput.focus(), 100);
       }
 
       function closeSpendModal() {
         spendModalBackdrop.classList.add('hidden');
+        editingEntryCtx = null;
+        if (returnToDetailsAfterSpend) {
+          returnToDetailsAfterSpend = false;
+          openDayDetails(activeDetailsDay);
+        }
+      }
+
+      function saveSpendEntry(keepOpenForAnother = false) {
+        const amount = safeNum(spendAmountInput.value);
+        if (amount <= 0) {
+          showToast('Enter a valid amount');
+          spendAmountInput.focus();
+          return;
+        }
+        const targetDay = parseInt(spendDateSelect.value, 10) || 1;
+        const targetKey = String(targetDay);
+        const note = spendNoteInput.value.trim();
+        const data = getMonthData();
+
+        if (editingEntryCtx) {
+          const oldKey = String(editingEntryCtx.day);
+          const oldList = data.entries[oldKey] || [];
+          const idx = oldList.findIndex(e => e.id === editingEntryCtx.id);
+          if (idx !== -1) {
+            const existing = oldList[idx];
+            if (oldKey === targetKey) {
+              oldList[idx] = { ...existing, wallet: spendWallet, amount, note };
+            } else {
+              oldList.splice(idx, 1);
+              if (oldList.length === 0) delete data.entries[oldKey];
+              if (!data.entries[targetKey]) data.entries[targetKey] = [];
+              data.entries[targetKey].push({ ...existing, wallet: spendWallet, amount, note });
+            }
+          }
+          activeDetailsDay = targetDay;
+          saveAppData();
+          renderAll();
+          showToast('Spend updated');
+          closeSpendModal();
+          return;
+        }
+
+        // Append NEW entry to array (never overwrites!)
+        if (!data.entries[targetKey]) data.entries[targetKey] = [];
+        data.entries[targetKey].push({
+          id: makeId('sp'),
+          wallet: spendWallet,
+          amount,
+          note,
+          createdAt: Date.now()
+        });
+        activeDetailsDay = targetDay;
+        saveAppData();
+        renderAll();
+
+        if (keepOpenForAnother) {
+          spendAmountInput.value = '';
+          spendNoteInput.value = '';
+          spendAmountInput.focus();
+          showToast(`Added ${formatINR(amount)} · Ready for next`);
+        } else {
+          showToast(`Added ${formatINR(amount)}`);
+          closeSpendModal();
+        }
       }
 
       // =====================================================================
-      // MODAL 2: SET MONTHLY BUDGET
+      // MODAL 3: SET MONTHLY BUDGET
       // =====================================================================
-      function openBudgetModal(focusType = null) {
+      function openBudgetModal(focusWallet = null) {
         const data = getMonthData();
         budgetModalMonthLabel.textContent = `${MONTH_NAMES[currentMonth]} ${currentYear}`;
         currentOnlineBudgetHint.textContent = `Current: ${formatINR(data.onlineBudget)}`;
@@ -2583,8 +2946,8 @@ html
         onlineBudgetInput.value = data.onlineBudget || '';
         offlineBudgetInput.value = data.offlineBudget || '';
         budgetModalBackdrop.classList.remove('hidden');
-        if (focusType === 'online') setTimeout(() => onlineBudgetInput.focus(), 120);
-        else if (focusType === 'offline') setTimeout(() => offlineBudgetInput.focus(), 120);
+        if (focusWallet === 'online') setTimeout(() => onlineBudgetInput.focus(), 100);
+        else if (focusWallet === 'offline') setTimeout(() => offlineBudgetInput.focus(), 100);
       }
 
       function closeBudgetModal() {
@@ -2592,23 +2955,23 @@ html
       }
 
       // =====================================================================
-      // MODAL 3: ADD / EDIT TOP-UP
+      // MODAL 4: ADD / EDIT MID-MONTH TOP-UP
       // =====================================================================
-      function setTopupModalType(type) {
-        if (!hasWalletBaseBudget(type)) {
-          showToast(`Set an ${type === 'online' ? 'Online (UPI)' : 'Offline (Cash)'} base budget first`);
+      function setTopupModalWallet(wallet) {
+        if (!hasWalletBaseBudget(wallet)) {
+          showToast(`Set an ${wallet === 'online' ? 'Online (UPI)' : 'Offline (Cash)'} base budget first`);
           return;
         }
-        topupType = type;
+        topupWallet = wallet;
         const lockOnline = !hasWalletBaseBudget('online');
         const lockOffline = !hasWalletBaseBudget('offline');
-        topupTypeOnlineBtn.className = `mode-btn ${type === 'online' ? 'active-online' : ''} ${lockOnline ? 'locked' : ''}`;
-        topupTypeOfflineBtn.className = `mode-btn ${type === 'offline' ? 'active-offline' : ''} ${lockOffline ? 'locked' : ''}`;
+        topupTypeOnlineBtn.className = `mode-btn ${wallet === 'online' ? 'active-online' : ''} ${lockOnline ? 'locked' : ''}`;
+        topupTypeOfflineBtn.className = `mode-btn ${wallet === 'offline' ? 'active-offline' : ''} ${lockOffline ? 'locked' : ''}`;
         topupOnlineLabel.textContent = lockOnline ? 'Online (No budget)' : 'Online (UPI)';
         topupOfflineLabel.textContent = lockOffline ? 'Offline (No budget)' : 'Offline (Cash)';
       }
 
-      function openTopupModal(editId = null) {
+      function openTopupModal(editId = null, fromDetails = false) {
         if (!hasBaseBudget()) {
           handleLockedTopupTap();
           return;
@@ -2618,13 +2981,15 @@ html
         const defaultDay = isCur ? today.getDate() : 1;
 
         editingTopupId = editId;
+        returnToDetailsAfterTopup = fromDetails;
+
         if (editId) {
           const existing = data.topups.find(t => t.id === editId);
           if (!existing) return;
           topupModalTitle.textContent = 'Edit Top-Up';
           topupModalSub.textContent = `${MONTH_NAMES[currentMonth]} ${currentYear}`;
           populateDateSelect(topupDateSelect, existing.day);
-          setTopupModalType(existing.type);
+          setTopupModalWallet(existing.wallet);
           topupAmountInput.value = existing.amount;
           topupNoteInput.value = existing.note || '';
           topupSubmitWrap.innerHTML = `
@@ -2637,32 +3002,37 @@ html
             data.topups = data.topups.filter(t => t.id !== editingTopupId);
             saveAppData();
             renderAll();
-            closeTopupModal();
             showToast('Top-up deleted');
+            closeTopupModal();
           });
         } else {
           topupModalTitle.textContent = 'Add Mid-Month Top-Up';
           topupModalSub.textContent = `${MONTH_NAMES[currentMonth]} ${currentYear}`;
           populateDateSelect(topupDateSelect, defaultDay);
-          setTopupModalType(getDefaultTopupWallet(data));
+          setTopupModalWallet(getDefaultTopupWallet(data));
           topupAmountInput.value = '';
           topupNoteInput.value = '';
           topupSubmitWrap.innerHTML = '<button type="submit" class="primary-btn emerald">+ Add Top-Up</button>';
         }
+        if (fromDetails) closeDayDetails();
         topupModalBackdrop.classList.remove('hidden');
       }
 
       function closeTopupModal() {
         topupModalBackdrop.classList.add('hidden');
         editingTopupId = null;
+        if (returnToDetailsAfterTopup) {
+          returnToDetailsAfterTopup = false;
+          openDayDetails(activeDetailsDay);
+        }
       }
 
       // =====================================================================
-      // MODAL 4 & 5: COLOR LIMITS & CONFIRM
+      // MODAL 5 & 6: COLOR LIMITS & CONFIRM
       // =====================================================================
       function openLimitsModal() {
-        lowLimitInput.value = appData.settings.lowLimit;
-        highLimitInput.value = appData.settings.highLimit;
+        lowLimitInput.value = appData.settings.greenMax;
+        highLimitInput.value = appData.settings.amberMax;
         limitsModalBackdrop.classList.remove('hidden');
       }
 
@@ -2700,7 +3070,7 @@ html
       }
 
       // =====================================================================
-      // EVENT LISTENERS (SINGLE DELEGATION ON LISTS)
+      // EVENT LISTENERS
       // =====================================================================
       prevMonthBtn.addEventListener('click', () => {
         currentMonth--;
@@ -2765,23 +3135,26 @@ html
         const data = getMonthData();
         const totals = calculateTotals(data);
         const daysInMonth = getDaysInMonth(currentYear, currentMonth);
-        let runningLeft = totals.baseTotalBudget;
 
         const lines = [
           `Month,${MONTH_NAMES[currentMonth]} ${currentYear}`,
           `Base Online,${totals.baseOnlineBudget},Base Offline,${totals.baseOfflineBudget},Top-Ups,${totals.totalTopup},Total Budget,${totals.totalBudget}`,
           '',
-          'Date,Day,Online Spend,Offline Spend,Top-Ups,Note,Left'
+          'Type,Date,Day,Wallet,Amount,Note'
         ];
 
         for (let d = 1; d <= daysInMonth; d++) {
           const dayName = DAY_NAMES[new Date(currentYear, currentMonth, d).getDay()];
-          const rec = data.days[String(d)] || { online: 0, offline: 0, note: '' };
           const dayTopups = data.topups.filter(t => t.day === d);
-          const tSum = dayTopups.reduce((s, t) => s + t.amount, 0);
-          runningLeft = runningLeft + tSum - (rec.online + rec.offline);
-          const safeNote = (rec.note || '').replace(/"/g, '""');
-          lines.push(`${d},${dayName},${rec.online},${rec.offline},${tSum},"${safeNote}",${runningLeft}`);
+          dayTopups.forEach(t => {
+            const safeNote = (t.note || '').replace(/"/g, '""');
+            lines.push(`Top-Up,${d},${dayName},${t.wallet === 'online' ? 'Online (UPI)' : 'Offline (Cash)'},${t.amount},"${safeNote}"`);
+          });
+          const entries = data.entries[String(d)] || [];
+          entries.forEach(item => {
+            const safeNote = (item.note || '').replace(/"/g, '""');
+            lines.push(`Spend,${d},${dayName},${item.wallet === 'online' ? 'Online (UPI)' : 'Offline (Cash)'},${item.amount},"${safeNote}"`);
+          });
         }
         downloadFile(lines.join('\n'), `my-budget-${getMonthKey(currentYear, currentMonth)}.csv`, 'text/csv');
         showToast('CSV exported');
@@ -2844,8 +3217,8 @@ html
       editOnlineCardBtn.addEventListener('click', () => openBudgetModal('online'));
       editOfflineCardBtn.addEventListener('click', () => openBudgetModal('offline'));
       setBudgetActionBtn.addEventListener('click', () => openBudgetModal('online'));
-      addTopupActionBtn.addEventListener('click', () => openTopupModal(null));
-      headerTopupBtn.addEventListener('click', () => openTopupModal(null));
+      addTopupActionBtn.addEventListener('click', () => openTopupModal(null, false));
+      headerTopupBtn.addEventListener('click', () => openTopupModal(null, false));
 
       // Top-Ups Card
       toggleTopupCardBtn.addEventListener('click', () => {
@@ -2855,7 +3228,7 @@ html
       });
       topupHistoryBody.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-edit-topup-id]');
-        if (btn) openTopupModal(btn.getAttribute('data-edit-topup-id'));
+        if (btn) openTopupModal(btn.getAttribute('data-edit-topup-id'), false);
       });
 
       // Daily Log Controls & Delegation
@@ -2877,48 +3250,71 @@ html
 
       dayCardsContainer.addEventListener('click', (e) => {
         const card = e.target.closest('.day-card[data-day]');
-        if (card) openSpendModal(parseInt(card.getAttribute('data-day'), 10));
+        if (card) openDayDetails(parseInt(card.getAttribute('data-day'), 10));
       });
 
       quickAddBtn.addEventListener('click', () => {
         const isCur = (currentYear === today.getFullYear() && currentMonth === today.getMonth());
-        openSpendModal(isCur ? today.getDate() : 1);
+        openSpendModal({ day: isCur ? today.getDate() : 1, fromDetails: false });
       });
 
-      // Spend Modal Events
+      // Day Details Events
+      closeDayDetailsBtn.addEventListener('click', closeDayDetails);
+      dayDetailsBackdrop.addEventListener('click', (e) => { if (e.target === dayDetailsBackdrop) closeDayDetails(); });
+      addSpendToDayBtn.addEventListener('click', () => {
+        openSpendModal({ day: activeDetailsDay, fromDetails: true });
+      });
+
+      dayDetailsBody.addEventListener('click', (e) => {
+        const data = getMonthData();
+        const dayKey = String(activeDetailsDay);
+
+        const editEntryBtn = e.target.closest('[data-edit-entry-id]');
+        if (editEntryBtn) {
+          const id = editEntryBtn.getAttribute('data-edit-entry-id');
+          const entry = (data.entries[dayKey] || []).find(item => item.id === id);
+          if (entry) openSpendModal({ day: activeDetailsDay, editEntry: entry, fromDetails: true });
+          return;
+        }
+
+        const delEntryBtn = e.target.closest('[data-del-entry-id]');
+        if (delEntryBtn) {
+          const id = delEntryBtn.getAttribute('data-del-entry-id');
+          const list = (data.entries[dayKey] || []).filter(item => item.id !== id);
+          if (list.length > 0) data.entries[dayKey] = list;
+          else delete data.entries[dayKey];
+          saveAppData();
+          renderAll();
+          renderDayDetailsContent(activeDetailsDay);
+          showToast('Spend deleted');
+          return;
+        }
+
+        const editTopupBtn = e.target.closest('[data-edit-day-topup-id]');
+        if (editTopupBtn) {
+          openTopupModal(editTopupBtn.getAttribute('data-edit-day-topup-id'), true);
+          return;
+        }
+
+        const delTopupBtn = e.target.closest('[data-del-day-topup-id]');
+        if (delTopupBtn) {
+          const id = delTopupBtn.getAttribute('data-del-day-topup-id');
+          data.topups = data.topups.filter(t => t.id !== id);
+          saveAppData();
+          renderAll();
+          renderDayDetailsContent(activeDetailsDay);
+          showToast('Top-up deleted');
+        }
+      });
+
+      // Add/Edit Spend Modal Events
       closeSpendModalBtn.addEventListener('click', closeSpendModal);
       spendModalBackdrop.addEventListener('click', (e) => { if (e.target === spendModalBackdrop) closeSpendModal(); });
-      spendDateSelect.addEventListener('change', (e) => loadDayIntoSpendModal(parseInt(e.target.value, 10) || 1));
-      spendOnlineInput.addEventListener('input', updateSpendPreview);
-      spendOfflineInput.addEventListener('input', updateSpendPreview);
-
-      clearDaySpendBtn.addEventListener('click', () => {
-        const data = getMonthData();
-        delete data.days[String(activeSpendDay)];
-        saveAppData();
-        renderAll();
-        closeSpendModal();
-        showToast('Day cleared');
-      });
-
+      spendWalletOnlineBtn.addEventListener('click', () => setSpendWalletUI('online'));
+      spendWalletOfflineBtn.addEventListener('click', () => setSpendWalletUI('offline'));
       spendForm.addEventListener('submit', (e) => {
         e.preventDefault();
-        const on = safeNum(spendOnlineInput.value);
-        const off = safeNum(spendOfflineInput.value);
-        const note = spendNoteInput.value.trim();
-        const data = getMonthData();
-        const key = String(activeSpendDay);
-
-        if (on > 0 || off > 0 || note) {
-          data.days[key] = { online: on, offline: off, note };
-          showToast('Spend saved');
-        } else {
-          delete data.days[key];
-          showToast('Day cleared');
-        }
-        saveAppData();
-        renderAll();
-        closeSpendModal();
+        saveSpendEntry(false);
       });
 
       // Budget Modal Events
@@ -2938,8 +3334,8 @@ html
       // Top-Up Modal Events
       closeTopupModalBtn.addEventListener('click', closeTopupModal);
       topupModalBackdrop.addEventListener('click', (e) => { if (e.target === topupModalBackdrop) closeTopupModal(); });
-      topupTypeOnlineBtn.addEventListener('click', () => setTopupModalType('online'));
-      topupTypeOfflineBtn.addEventListener('click', () => setTopupModalType('offline'));
+      topupTypeOnlineBtn.addEventListener('click', () => setTopupModalWallet('online'));
+      topupTypeOfflineBtn.addEventListener('click', () => setTopupModalWallet('offline'));
       topupForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const data = getMonthData();
@@ -2951,10 +3347,10 @@ html
 
         if (editingTopupId) {
           const idx = data.topups.findIndex(t => t.id === editingTopupId);
-          if (idx !== -1) data.topups[idx] = { id: editingTopupId, day, type: topupType, amount, note };
+          if (idx !== -1) data.topups[idx] = { ...data.topups[idx], day, wallet: topupWallet, amount, note };
           showToast('Top-up updated');
         } else {
-          data.topups.push({ id: `tu-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, day, type: topupType, amount, note });
+          data.topups.push({ id: makeId('tu'), day, wallet: topupWallet, amount, note, createdAt: Date.now() });
           showToast('Top-up added');
         }
         saveAppData();
@@ -2973,8 +3369,8 @@ html
           showToast('Amber max must be higher than Green max');
           return;
         }
-        appData.settings.lowLimit = low;
-        appData.settings.highLimit = high;
+        appData.settings.greenMax = low;
+        appData.settings.amberMax = high;
         saveAppData();
         renderAll();
         closeLimitsModal();
